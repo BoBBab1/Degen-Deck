@@ -689,6 +689,7 @@
   #qanxTotalBox .recap-big { font-size: 18px; margin-top: 14px; }
   #view-qanx { padding-top: 20px; }
   #view-qanx > .collection > summary { font: 13px 'JetBrains Mono', monospace; }
+  #view-portfolio > .collection > summary { font: 12px 'JetBrains Mono', monospace; }
   .manual-qanx { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink-soft); }
   .manual-qanx input { width: auto; flex: none; }
   #view-qanx details .add-form { margin-top: 14px; }
@@ -898,22 +899,20 @@
     <button class="refresh-btn" id="refreshBtn">↻ refresh prices</button>
   </div>
 
-  <div class="panel-box" id="recapBox" style="display:none;"></div>
-
-  <div class="panel-box">
-    <div class="box-title">Quantum vault</div>
-    <div class="box-text" id="crateText"></div>
-    <button class="crate-btn" id="crateBtn">Open the vault</button>
-    <div class="odds" id="oddsRow"></div>
-    <details class="collection"><summary id="skinCount">Collection</summary>
-      <div class="skins" id="skinList"></div>
-    </details>
+  <div class="entries">
+    <div class="section-label"><span>Coin</span><span>Value</span></div>
+    <div id="entryList"></div>
+    <div id="walletEntryList"></div>
+    <div class="empty" id="emptyState">Nothing entered yet.<br>Add your first holding at the bottom of this page.</div>
   </div>
 
   <div class="news-header" style="margin-top:24px;">
     <div class="section-label"><span>Your Robinhood Chain Tokens</span></div>
     <button class="refresh-btn" id="rhTokensRefreshBtn">↻ refresh prices</button>
   </div>
+  <div id="rhTokenList" style="margin-top:8px;"></div>
+  <div class="empty" id="rhTokenEmpty" style="display:none;">No Robinhood Chain tokens added yet.</div>
+  <details class="collection" style="border-top:0;padding-top:0;"><summary>+ Add a Robinhood Chain token</summary>
   <div class="add-form" style="margin-top:8px;">
     <div class="add-form-title">Add a token by contract address</div>
     <div class="form-row">
@@ -926,14 +925,18 @@
     <div class="status" id="rhTokenStatus"></div>
     <div class="rank-detail" style="margin-top:8px;">Tip: find a token's contract address in the Robinhood Chain tab's trending list, or on <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener noreferrer" style="color:var(--brass);">robinhoodchain.blockscout.com</a>.</div>
   </div>
-  <div id="rhTokenList" style="margin-top:8px;"></div>
-  <div class="empty" id="rhTokenEmpty" style="display:none;">No Robinhood Chain tokens added yet.</div>
+  </details>
 
-  <div class="entries">
-    <div class="section-label"><span>Coin</span><span>Value</span></div>
-    <div id="entryList"></div>
-    <div id="walletEntryList"></div>
-    <div class="empty" id="emptyState">Nothing entered yet.<br>Add your first holding below.</div>
+  <div class="panel-box" id="recapBox" style="display:none;"></div>
+
+  <div class="panel-box">
+    <div class="box-title">Quantum vault</div>
+    <div class="box-text" id="crateText"></div>
+    <button class="crate-btn" id="crateBtn">Open the vault</button>
+    <div class="odds" id="oddsRow"></div>
+    <details class="collection"><summary id="skinCount">Collection</summary>
+      <div class="skins" id="skinList"></div>
+    </details>
   </div>
 
   <div class="achievements">
@@ -2780,7 +2783,7 @@ async function updateCombinedQanxRank() {
   const top = rank / everyone * 100;
   box.innerHTML = `
     <div class="rank-number">~#${rank.toLocaleString()}</div>
-    <div class="box-text">of about ${everyone.toLocaleString()} holders on both chains · top ${top < 1 ? top.toFixed(1) : Math.ceil(top)}%</div>
+    <div class="box-text">of about ${everyone.toLocaleString()} holders on both chains · top ${top < 0.1 ? '0.1' : top < 1 ? top.toFixed(1) : Math.ceil(top)}%</div>
     <div class="recap-big">${qty(total)} QANX</div>
     <div class="box-text">Holders ahead of you: ${eth.exact ? eth.count.toLocaleString() + ' on Ethereum (counted)' : '~' + eth.count.toLocaleString() + ' on Ethereum (estimated)'}, ~${bsc.toLocaleString()} on BNB Chain (estimated).</div>
     ${extras}
