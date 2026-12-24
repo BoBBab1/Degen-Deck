@@ -10,15 +10,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #0A0F16;
-    --paper-raised: #111A23;
-    --ink: #DCE7EC;
-    --ink-soft: #64798A;
-    --rule: rgba(79, 216, 232, 0.16);
-    --brass: #4FD8E8;
-    --brass-deep: #8AEAF4;
-    --sage: #3ADC94;
-    --rust: #FF5C7A;
+    --rgb: 143, 176, 226;
+    --paper: #141B2B;
+    --paper-raised: #1D273B;
+    --ink: #D9E1EE;
+    --ink-soft: #97A6BF;
+    --rule: rgba(var(--rgb), 0.16);
+    --brass: #8FB0E2;
+    --brass-deep: #C6D7F2;
+    --sage: #8CCBA6;
+    --rust: #E0929B;
     --shadow: rgba(0, 0, 0, 0.6);
   }
 
@@ -32,11 +33,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  body {
-    background-image:
-      repeating-linear-gradient(0deg, transparent, transparent 27px, var(--rule) 27px, var(--rule) 28px);
-    background-attachment: local;
-  }
+  body { background: transparent; }
 
   .wrap {
     max-width: 480px;
@@ -99,7 +96,7 @@
     font-weight: 700;
     letter-spacing: 0.01em;
     line-height: 1;
-    text-shadow: 0 0 22px rgba(79, 216, 232, 0.4);
+    text-shadow: 0 0 22px rgba(var(--rgb), 0.4);
   }
 
   .total-value .cents { font-size: 24px; color: var(--ink-soft); }
@@ -269,7 +266,7 @@
     font-size: 12px;
     padding: 10px 16px;
     border-radius: 6px;
-    box-shadow: 0 4px 20px rgba(79, 216, 232, 0.4), 0 4px 14px var(--shadow);
+    box-shadow: 0 4px 20px rgba(var(--rgb), 0.4), 0 4px 14px var(--shadow);
     opacity: 0;
     pointer-events: none;
     transition: all 0.35s ease;
@@ -611,10 +608,10 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
-    box-shadow: 0 0 0 rgba(79, 216, 232, 0);
+    box-shadow: 0 0 0 rgba(var(--rgb), 0);
     transition: all 0.15s ease;
   }
-  .add-btn:hover { box-shadow: 0 0 16px rgba(79, 216, 232, 0.45); }
+  .add-btn:hover { box-shadow: 0 0 16px rgba(var(--rgb), 0.45); }
   .add-btn:active { transform: scale(0.98); }
   .add-btn:disabled { opacity: 0.4; box-shadow: none; }
 
@@ -685,13 +682,129 @@
   .entry-symbol { font-size: 18px; color: var(--brass-deep); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
   .entry-amount { font-size: 13px; color: var(--ink); max-width: 100%; }
   .entry-value { font-size: 18px; font-weight: 700; }
-  .entry-price { font-size: 12px; color: #8FA3B2; margin-top: 3px; }
-  .entry .wallet-addr { color: #8FA3B2; }
+  .entry-price { font-size: 12px; color: #9CADC8; margin-top: 3px; }
+  .entry .wallet-addr { color: #9CADC8; }
+
+  .token-card { flex-wrap: wrap; }
+  .token-card .entry-left { flex: 1 1 0; }
+  .sources { flex: 1 1 100%; border-top: 1px solid var(--rule); padding-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .sources summary { cursor: pointer; color: var(--brass-deep); padding: 2px 0; }
+  .source-row { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
+  .source-name { flex: 1; min-width: 0; color: #9CADC8; overflow-wrap: anywhere; }
+  .source-actions { min-width: 48px; text-align: right; white-space: nowrap; }
 
   #panel-wallet .form-row { flex-wrap: wrap; }
   #panel-wallet .form-row select,
   #panel-wallet .form-row input { flex: 1 1 100%; width: 100%; min-width: 0; }
   #bscTokenRow .rank-detail { font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
+
+  /* --- Cyber look --- */
+  #rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.2; pointer-events: none; }
+  .wrap { background: linear-gradient(90deg, transparent, rgba(20, 27, 43, 0.8) 6%, rgba(20, 27, 43, 0.8) 94%, transparent); min-height: 100vh; }
+  body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 40;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 3px); }
+  header { border-bottom-color: var(--brass); box-shadow: 0 8px 14px -12px rgba(var(--rgb), 0.9); }
+  .brand { cursor: pointer; }
+  .glitch { position: relative; display: inline-block; text-shadow: 0 0 14px rgba(var(--rgb), 0.25); }
+  .glitch::before, .glitch::after { content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; opacity: 0; pointer-events: none; }
+  .glitch::before { color: #D98AAE; animation: glitch-a 6s steps(1) infinite; }
+  .glitch::after { color: #86C5DC; animation: glitch-b 6s steps(1) infinite; }
+  @keyframes glitch-a { 0%, 93%, 100% { opacity: 0; } 94% { opacity: .85; transform: translate(-3px, 1px); clip-path: inset(10% 0 55% 0); } 97% { opacity: .85; transform: translate(2px, -1px); clip-path: inset(60% 0 8% 0); } }
+  @keyframes glitch-b { 0%, 93%, 100% { opacity: 0; } 94% { opacity: .85; transform: translate(3px, -1px); clip-path: inset(50% 0 20% 0); } 97% { opacity: .85; transform: translate(-2px, 1px); clip-path: inset(5% 0 70% 0); } }
+  .total-value { color: var(--brass-deep); text-shadow: 0 0 24px rgba(var(--rgb), 0.22); white-space: nowrap; }
+  .total-value.long { font-size: 34px; }
+  .total-value.long .cents { font-size: 18px; }
+  .entry, .portfolio-chart, .add-form, .hud, .panel-box { position: relative; border-radius: 2px !important; }
+  .entry::after, .portfolio-chart::after, .hud::after, .panel-box::after { content: ''; position: absolute; inset: -1px; pointer-events: none;
+    --c: var(--brass);
+    background: linear-gradient(var(--c),var(--c)) 100% 0/12px 2px, linear-gradient(var(--c),var(--c)) 100% 0/2px 12px,
+                linear-gradient(var(--c),var(--c)) 0 100%/12px 2px, linear-gradient(var(--c),var(--c)) 0 100%/2px 12px;
+    background-repeat: no-repeat; }
+  .portfolio-chart svg path[fill="none"] { filter: none; }
+  .portfolio-chart { background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 28px 28px; }
+
+  #boot { position: fixed; inset: 0; z-index: 100; background: rgba(17, 23, 37, 0.86); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; cursor: pointer; transition: opacity .35s, transform .35s; }
+  #boot.out { opacity: 0; transform: scale(1.12); pointer-events: none; }
+  #boot .lines { font: 13px/1.9 'JetBrains Mono', monospace; color: var(--brass); width: 270px; min-height: 76px; }
+  #boot .logo { font: 800 clamp(28px, 9.6vw, 72px)/1 'Orbitron', sans-serif; color: var(--ink); margin-top: 18px; opacity: 0; white-space: nowrap; }
+  #boot.slam .logo { opacity: 1; animation: slam .38s cubic-bezier(.2, 1.4, .4, 1); }
+  #boot.slam .logo::before, #boot.slam .logo::after { animation-duration: 1.1s; animation-delay: -.95s; }
+  #boot .bar { width: 0; height: 3px; background: var(--brass); margin-top: 20px; }
+  #boot.slam .bar { width: min(80vw, 420px); transition: width .5s ease-out; }
+  #boot .skip { position: absolute; bottom: 28px; font: 12px 'JetBrains Mono', monospace; color: var(--ink-soft); }
+  @keyframes slam { from { transform: scale(2.6); opacity: 0; } }
+
+  /* --- Player HUD, recap, crate --- */
+  .hud, .panel-box { background: var(--paper-raised); border: 1px solid var(--rule); padding: 12px 14px; margin-top: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .hud { display: flex; align-items: center; gap: 14px; }
+  .hud-main { flex: 1; min-width: 0; }
+  .hud-rank { display: flex; justify-content: space-between; gap: 8px; color: var(--brass-deep); font-weight: 600; }
+  .hud-rank span:last-child { color: var(--ink-soft); font-weight: 400; white-space: nowrap; }
+  .xp-track { height: 6px; background: var(--rule); margin-top: 8px; }
+  .xp-fill { height: 100%; width: 0; background: var(--brass); transition: width .9s ease-out; }
+  .box-title { font-weight: 700; color: var(--brass-deep); font-size: 13px; }
+  .box-text { color: #B5C2D8; margin-top: 6px; line-height: 1.6; }
+  .up-text { color: var(--sage); } .down-text { color: var(--rust); }
+  .recap-big { font: 700 22px 'Orbitron', sans-serif; margin-top: 8px; }
+  .crate-btn { width: 100%; margin-top: 12px; padding: 13px; border: 0; border-radius: 2px; background: var(--brass); color: var(--paper); font: 700 13px 'JetBrains Mono', monospace; cursor: pointer; }
+  .crate-btn:disabled { background: transparent; color: var(--ink-soft); border: 1px solid var(--rule); box-shadow: none; cursor: default; }
+  .skins { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .skin { display: flex; align-items: center; gap: 7px; background: none; border: 1px solid var(--rule); color: var(--ink); font: 12px 'JetBrains Mono', monospace; padding: 9px 10px; border-radius: 2px; cursor: pointer; }
+  .skin i { width: 10px; height: 10px; background: var(--dot); }
+  .skin.on { border-color: var(--brass); color: var(--brass-deep); }
+  .skin:disabled { color: var(--ink-soft); cursor: default; } .skin:disabled i { background: #3A4966; box-shadow: none; }
+
+  /* Calm pass: rounder, fewer lines, more air */
+  body::after { display: none; }
+  .wrap { background: linear-gradient(90deg, transparent, var(--paper) 5%, var(--paper) 95%, transparent); }
+  header { border-bottom-width: 1px; box-shadow: none; }
+  .entry, .portfolio-chart, .add-form, .hud, .panel-box, .achv-card { border-radius: 14px !important; box-shadow: none; }
+  .entry::after, .portfolio-chart::after, .hud::after, .panel-box::after { display: none; }
+  .entry { border-left: 1px solid var(--rule); padding: 16px; margin-bottom: 12px; }
+  .hud, .panel-box { padding: 16px; margin-top: 18px; }
+  .portfolio-chart { background-image: none; }
+  .total-value { color: var(--ink); text-shadow: none; }
+  .glitch { text-shadow: none; }
+  .glitch::before, .glitch::after { animation-duration: 14s; }
+  .xp-track, .xp-fill { border-radius: 3px; }
+  .crate-btn, .add-btn, .refresh-btn, .skin, .tf-btn, .change-badge, .wrap input, .wrap select { border-radius: 9px; }
+  .chain-badge { border-radius: 6px; padding: 3px 7px; }
+  .skin i { border-radius: 50%; }
+  .box-text, .achv-desc, .rank-detail { font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.55; }
+  .add-form .rank-detail { color: var(--ink-soft); }
+
+  .portfolio-chart { height: 200px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  .portfolio-chart svg { display: block; width: 100%; height: 100%; }
+  .chart-start { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.55; fill: none; }
+  .chart-top, .chart-dates { position: absolute; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; font: 11px 'JetBrains Mono', monospace; color: var(--ink-soft); pointer-events: none; }
+  .chart-top { top: 9px; } .chart-top b { color: var(--ink); font-size: 12px; }
+  .chart-dates { bottom: 7px; }
+  .chart-cursor { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid rgba(var(--rgb), 0.45); display: none; pointer-events: none; }
+  .chart-cursor i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5.5px; border-radius: 50%; background: currentColor; border: 2px solid var(--paper); }
+  .reading .chart-cursor { display: block; }
+
+  .odds { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 11px; }
+  .collection { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  .collection summary { cursor: pointer; color: var(--brass-deep); line-height: 1.5; }
+  .tier-name { flex: 1 1 100%; margin-top: 8px; font-weight: 600; }
+  .drop { border: 1px solid var(--tier); border-radius: 12px; padding: 14px; background: color-mix(in srgb, var(--tier) 9%, var(--paper)); box-shadow: 0 0 24px color-mix(in srgb, var(--tier) 28%, transparent); animation: drop-in .5s ease-out; }
+  .drop b { display: block; font-size: 17px; color: var(--tier); }
+  .drop span, .drop small { display: block; font-size: 12px; color: var(--ink-soft); }
+  .drop em { display: block; margin: 8px 0; color: #E3D3A4; }
+  @keyframes drop-in { from { opacity: 0; transform: scale(.9); } }
+  body.fx #rain { opacity: 0.9; }
+  body.fx .wrap { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--paper) 45%, transparent) 5%, color-mix(in srgb, var(--paper) 45%, transparent) 95%, transparent); }
+  html { transition: background .6s; }
+  body.shimmer .total-value { background: linear-gradient(100deg, var(--ink) 42%, var(--brass) 50%, var(--ink) 58%) 0 0/300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  body.mythic .entry, body.mythic .hud, body.mythic .portfolio-chart { border-color: rgba(var(--rgb), 0.45); box-shadow: 0 0 20px rgba(var(--rgb), 0.14); }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.shimmer .total-value, .drop { animation: none; }
+    .glitch::before, .glitch::after, .brand .dot { animation: none; }
+    .xp-fill { transition: none; }
+  }
 
   /* Wallet entries */
   .chain-badge {
@@ -700,7 +813,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--brass-deep);
-    background: rgba(79, 216, 232, 0.15);
+    background: rgba(var(--rgb), 0.15);
     padding: 2px 6px;
     border-radius: 3px;
     flex-shrink: 0;
@@ -731,10 +844,11 @@
 </style>
 </head>
 <body>
+<canvas id="rain" aria-hidden="true"></canvas>
 <div class="wrap">
 
   <header>
-    <div class="brand">DEGEN DECK<span class="dot">_</span></div>
+    <div class="brand" id="brand" title="Replay intro"><span class="glitch" data-text="DEGEN DECK">DEGEN DECK</span><span class="dot">_</span></div>
     <div class="tag">local · private</div>
   </header>
 
@@ -746,6 +860,13 @@
   </div>
 
   <div class="view active" id="view-portfolio">
+
+  <div class="hud">
+    <div class="hud-main">
+      <div class="hud-rank"><span id="hudRank">LVL 1</span><span id="hudXp"></span></div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+    </div>
+  </div>
 
   <div class="total-block">
     <div class="total-label">Total Holdings</div>
@@ -761,9 +882,25 @@
         <button class="tf-btn" data-tf="1y">1Y</button>
       </div>
     </div>
+    <div class="timeframe-tabs" id="chartModeTabs" style="margin-top:12px;">
+      <button class="tf-btn active" data-mode="full">Current holdings</button>
+      <button class="tf-btn" data-mode="added">Since I added</button>
+    </div>
     <div class="portfolio-chart" id="portfolioChart"></div>
     <div class="chart-status" id="portfolioChartStatus">Add a holding to see a chart.</div>
     <button class="refresh-btn" id="refreshBtn">↻ refresh prices</button>
+  </div>
+
+  <div class="panel-box" id="recapBox" style="display:none;"></div>
+
+  <div class="panel-box">
+    <div class="box-title">Quantum vault</div>
+    <div class="box-text" id="crateText"></div>
+    <button class="crate-btn" id="crateBtn">Open the vault</button>
+    <div class="odds" id="oddsRow"></div>
+    <details class="collection"><summary id="skinCount">Collection</summary>
+      <div class="skins" id="skinList"></div>
+    </details>
   </div>
 
   <div class="news-header" style="margin-top:24px;">
@@ -974,7 +1111,6 @@ let lastUpdated = null;
 let selectedTimeframe = '24h';
 // changePercents[timeframe][coinId] = % change over that period
 let changePercents = { '24h': {}, '7d': {}, '30d': {}, '6m': {}, '1y': {} };
-let sixMonthFetchedAt = 0; // timestamp of last 6m fetch, to avoid refetching every refresh
 let unlockedAchievements = new Set();
 let peakTotal = 0; // highest portfolio value ever seen on this device
 let qanxBestRank = Infinity; // best (lowest number) QANX holder rank ever seen, ETH or BSC
@@ -1322,6 +1458,32 @@ function showAchievementToast(a) {
   achvToastTimer = setTimeout(() => achvToast.classList.remove('show'), 3200);
 }
 
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Digits scramble briefly before locking onto a new total.
+let currentTotal = 0;
+let shownTotal = '$0.00';
+let totalTimer = null;
+function showTotal(whole, cents) {
+  if (whole + cents === shownTotal) return;
+  shownTotal = whole + cents;
+  clearInterval(totalTimer);
+  totalValueEl.classList.toggle('long', whole.length > 7);
+  const draw = (a, b) => { totalValueEl.innerHTML = `${a}<span class="cents">${b}</span>`; };
+  if (calmMotion) return draw(whole, cents);
+  let step = 0;
+  const steps = 14;
+  totalTimer = setInterval(() => {
+    step++;
+    if (step >= steps) { clearInterval(totalTimer); return draw(whole, cents); }
+    const locked = (step / steps) * whole.length;
+    draw(whole.replace(/\d/g, (d, i) => i < locked ? d : Math.floor(Math.random() * 10)),
+         cents.replace(/\d/g, () => Math.floor(Math.random() * 10)));
+  }, 45);
+}
+
+const openCards = new Set(); // cards whose wallet breakdown is expanded
+
 function render() {
   entryList.innerHTML = '';
   walletEntryList.innerHTML = '';
@@ -1342,82 +1504,79 @@ function render() {
     if (price) total += price * h.amount;
   });
 
-  groups.forEach(g => {
-    const price = prices[g.id];
-    const value = price ? price * g.amount : null;
-
-    const row = document.createElement('div');
-    row.className = 'entry';
-
-    const priceStr = price
-      ? '$' + price.toLocaleString('en-US', { maximumFractionDigits: price < 1 ? 6 : 2 }) + ' / coin'
-      : 'no price yet';
-
-    const valueStr = value !== null
-      ? '$' + value.toLocaleString('en-US', { maximumFractionDigits: 2 })
-      : '—';
-
-    row.innerHTML = `
-      <div class="entry-left">
-        <div class="entry-symbol">${g.symbol}</div>
-        <div class="entry-amount">${fmtAmount(g.amount)}</div>
-      </div>
-      <div class="entry-right">
-        <div>
-          <div class="entry-value">${valueStr}</div>
-          <div class="entry-price">${priceStr}</div>
-        </div>
-        <button class="sell-btn" data-symbol="${g.symbol}" title="Record a sell">−</button>
-        <button class="del-btn" data-symbol="${g.symbol}" title="Remove entirely">×</button>
-      </div>
-    `;
-    entryList.appendChild(row);
-  });
-
+  // One card per token: manual entries and every wallet holding it are added up.
+  const cards = new Map();
+  const addSource = (id, symbol, source) => {
+    const key = id || 'symbol:' + symbol;
+    if (!cards.has(key)) cards.set(key, { key, id, symbol, sources: [] });
+    cards.get(key).sources.push(source);
+  };
+  groups.forEach(g => addSource(g.id, g.symbol, { name: 'Manual entry', balance: g.amount, symbol: g.symbol }));
   wallets.forEach((w, idx) => {
     const meta = walletMeta(w);
-    const price = prices[meta.id];
-    const balance = w.balance;
-    const value = (price && balance !== null && balance !== undefined) ? price * balance : null;
-    if (value) total += value;
+    if (prices[meta.id] && w.balance) total += prices[meta.id] * w.balance;
+    addSource(meta.id, meta.symbol, {
+      chain: CHAIN_NAMES[w.chain],
+      name: w.address.length > 14 ? w.address.slice(0, 6) + '…' + w.address.slice(-4) : w.address,
+      balance: w.balance ?? null, error: w.error, widx: idx
+    });
+  });
 
-    const row = document.createElement('div');
-    row.className = 'entry';
+  const fmtValue = v => '$' + v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const tidy = n => fmtAmount(+n.toPrecision(8));
+  const buttons = src => src.widx === undefined
+    ? `<button class="sell-btn" data-symbol="${escapeHtml(src.symbol)}" title="Record a sell">−</button>
+       <button class="del-btn" data-symbol="${escapeHtml(src.symbol)}" title="Remove manual entry">×</button>`
+    : `<button class="del-btn" data-widx="${src.widx}" title="Stop tracking">×</button>`;
 
-    const priceStr = balance === null || balance === undefined
-      ? (w.error || 'not fetched yet')
+  cards.forEach(c => {
+    const price = prices[c.id];
+    const loaded = c.sources.filter(src => src.balance !== null);
+    const amount = loaded.reduce((sum, src) => sum + src.balance, 0);
+    const missing = c.sources.length - loaded.length;
+    const single = c.sources.length === 1;
+    const chains = [...new Set(c.sources.map(src => src.chain).filter(Boolean))];
+
+    const priceStr = loaded.length === 0
+      ? (c.sources[0].error || 'not fetched yet')
       : (price ? '$' + price.toLocaleString('en-US', price < 0.01 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: price < 1 ? 6 : 2 }) + ' / coin' : 'no price yet');
 
-    const valueStr = value !== null
-      ? '$' + value.toLocaleString('en-US', { maximumFractionDigits: 2 })
-      : '—';
-
-    const shortAddr = w.address.length > 14
-      ? w.address.slice(0, 6) + '…' + w.address.slice(-4)
-      : w.address;
-
+    const row = document.createElement('div');
+    row.className = 'entry token-card';
     row.innerHTML = `
       <div class="entry-left">
-        <div class="entry-symbol">${escapeHtml(meta.symbol)}<span class="chain-badge">${CHAIN_NAMES[w.chain]}</span></div>
-        ${balance !== null && balance !== undefined ? `<div class="entry-amount">${fmtAmount(+balance.toPrecision(8))}</div>` : ''}
-        <div class="wallet-addr">${shortAddr}</div>
+        <div class="entry-symbol">${escapeHtml(c.symbol)}${chains.map(n => `<span class="chain-badge">${n}</span>`).join('')}</div>
+        ${loaded.length ? `<div class="entry-amount">${tidy(amount)}</div>` : ''}
+        ${single && c.sources[0].chain ? `<div class="wallet-addr">${escapeHtml(c.sources[0].name)}</div>` : ''}
       </div>
       <div class="entry-right">
         <div>
-          <div class="entry-value">${valueStr}</div>
-          <div class="entry-price">${priceStr}</div>
+          <div class="entry-value">${price && loaded.length ? fmtValue(price * amount) : '—'}</div>
+          <div class="entry-price">${escapeHtml(priceStr)}</div>
         </div>
-        <button class="del-btn" data-widx="${idx}">×</button>
+        ${single ? buttons(c.sources[0]) : ''}
       </div>
+      ${single ? '' : `<details class="sources"${openCards.has(c.key) ? ' open' : ''}>
+        <summary>Combined from ${c.sources.length} places${missing ? ` · ${missing} not loaded` : ''}</summary>
+        ${c.sources.map(src => `<div class="source-row">
+          <span class="source-name">${escapeHtml(src.name)}${src.chain && chains.length > 1 ? ' · ' + src.chain : ''}</span>
+          <span class="source-amount">${src.balance !== null ? tidy(src.balance) : escapeHtml(src.error || 'not fetched yet')}</span>
+          <span class="source-actions">${buttons(src)}</span>
+        </div>`).join('')}
+      </details>`}
     `;
-    walletEntryList.appendChild(row);
+    row.querySelector('details')?.addEventListener('toggle', e => {
+      if (e.target.open) openCards.add(c.key); else openCards.delete(c.key);
+    });
+    entryList.appendChild(row);
   });
 
   total += rhTokens.reduce((sum, rt) => sum + (rt.price ? rt.price * rt.amount : 0), 0);
 
   const t = fmtUSD(total);
-  totalValueEl.innerHTML = `${t.whole}<span class="cents">${t.cents}</span>`;
+  showTotal(t.whole, t.cents);
 
+  currentTotal = total;
   renderChangeBadge(total);
   renderPortfolioChart(selectedTimeframe);
   renderRhTokens();
@@ -1469,9 +1628,9 @@ function render() {
 function renderChangeBadge(total) {
   const pctById = changePercents[selectedTimeframe] || {};
 
-  // Portfolio change = weighted average of each coin's % change, weighted by its
-  // current dollar value (today's snapshot of allocation).
-  let weightedSum = 0;
+  // Portfolio change = what today's holdings are worth now versus what the
+  // same holdings were worth at the start of the timeframe.
+  let valueThen = 0;
   let knownValue = 0;
 
   holdings.forEach(h => {
@@ -1479,7 +1638,7 @@ function renderChangeBadge(total) {
     const pct = h.id ? pctById[h.id] : null;
     if (price && pct !== null && pct !== undefined) {
       const value = price * h.amount;
-      weightedSum += value * pct;
+      valueThen += value / (1 + pct / 100);
       knownValue += value;
     }
   });
@@ -1490,20 +1649,18 @@ function renderChangeBadge(total) {
     const pct = pctById[meta.id];
     if (price && w.balance && pct !== null && pct !== undefined) {
       const value = price * w.balance;
-      weightedSum += value * pct;
+      valueThen += value / (1 + pct / 100);
       knownValue += value;
     }
   });
 
   if (total <= 0 || knownValue === 0) {
     changeBadge.className = 'change-badge pending';
-    changeBadge.textContent = selectedTimeframe === '6m' && sixMonthFetchedAt === 0
-      ? 'loading 6mo data…'
-      : 'no data yet';
+    changeBadge.textContent = 'no data yet';
     return;
   }
 
-  const pct = weightedSum / knownValue;
+  const pct = valueThen > 0 ? (knownValue / valueThen - 1) * 100 : 0;
   const sign = pct > 0 ? '▲' : pct < 0 ? '▼' : '●';
   const cls = pct > 0.005 ? 'up' : pct < -0.005 ? 'down' : 'flat';
   changeBadge.className = 'change-badge ' + cls;
@@ -1516,152 +1673,237 @@ function renderChangeBadge(total) {
 }
 
 // --- Portfolio value chart ----------------------------------------------
-// Each holding/wallet is stamped with an addedAt timestamp when you create
-// it. The chart applies a coin's historical price to only the positions that
-// already existed at that point in time — so a coin you added yesterday
-// shows $0 before yesterday and jumps up on the day it was actually added,
-// rather than being projected backward across the whole chart. Holdings
-// saved before this feature existed default to "always held" so old data
-// doesn't suddenly show a misleading gap. It still assumes the amount you
-// hold hasn't changed since you added it — the app doesn't track partial
-// buys/sells over time, only the current amount. Manually-added Robinhood
-// Chain tokens aren't included (no free historical price source for them).
+// Two views. "Current holdings" values what you hold now across the whole
+// timeline. "Since I added" counts each entry only from the day it was added
+// here. Manually-added Robinhood Chain tokens aren't included in either.
+// Price history comes from DefiLlama (one request covers several coins), with
+// CoinGecko as the backup.
 const TIMEFRAME_DAYS = { '24h': 1, '7d': 7, '30d': 30, '6m': 180, '1y': 365 };
-let chartCache = {}; // chartCache[timeframe][coinId] = [[timestamp, price], ...]
+const HISTORY_STEPS = { '24h': [49, '30m', '1h'], '7d': [85, '2h', '1h'], '30d': [91, '8h', '4h'], '6m': [91, '2d', '1d'], '1y': [92, '4d', '1d'] };
+const HISTORY_TTL = 10 * 60 * 1000;
+const CHART_MODE_KEY = 'ledger:chartMode';
+const historyCache = {}; // "timeframe|coinId" -> { at, series: [[ms, price], ...] }; only successful loads
+const historyLoading = {}; // same key -> promise, so repeated renders share one request
+let chartMode = 'full';
 let chartRequestToken = 0; // guards against a slow, stale fetch overwriting a newer one
 
-async function fetchCoinHistory(id, days) {
-  try {
-    const res = await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=${days}`);
-    const data = await res.json();
-    return Array.isArray(data.prices) ? data.prices : [];
-  } catch (e) {
-    return [];
+function llamaKey(id) {
+  if (id.startsWith('bsc:')) return id;
+  const token = wallets.find(w => w.token?.cgId === id)?.token;
+  return token ? 'bsc:' + token.address.toLowerCase() : 'coingecko:' + id;
+}
+
+async function loadHistory(ids, timeframe) {
+  const found = {};
+  const [span, period, width] = HISTORY_STEPS[timeframe];
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 5) chunks.push(ids.slice(i, i + 5));
+  await Promise.all(chunks.map(async (chunk) => {
+    try {
+      const res = await fetch(`https://coins.llama.fi/chart/${chunk.map(llamaKey).join(',')}?span=${span}&period=${period}&searchWidth=${width}&end=${Math.floor(Date.now() / 1000)}`);
+      if (!res.ok) return;
+      const coins = Object.fromEntries(Object.entries((await res.json()).coins || {}).map(([k, v]) => [k.toLowerCase(), v]));
+      chunk.forEach(id => {
+        const points = coins[llamaKey(id).toLowerCase()]?.prices;
+        if (points?.length > 1) found[id] = points.map(p => [p.timestamp * 1000, p.price]);
+      });
+    } catch (e) {
+      // CoinGecko below covers it
+    }
+  }));
+  for (const id of ids.filter(id => !found[id] && !id.startsWith('bsc:'))) {
+    try {
+      const res = await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=${TIMEFRAME_DAYS[timeframe]}`);
+      const data = await res.json();
+      if (data.prices?.length > 1) found[id] = data.prices;
+    } catch (e) {
+      // left out of this chart, tried again on the next refresh
+    }
   }
+  return found;
+}
+
+async function getHistory(ids, timeframe) {
+  const key = id => timeframe + '|' + id;
+  const stale = ids.filter(id => !historyLoading[key(id)] && !(historyCache[key(id)] && Date.now() - historyCache[key(id)].at < HISTORY_TTL));
+  if (stale.length > 0) {
+    const job = loadHistory(stale, timeframe).then(found => {
+      stale.forEach(id => {
+        if (found[id]) historyCache[key(id)] = { at: Date.now(), series: found[id].sort((a, b) => a[0] - b[0]) };
+        delete historyLoading[key(id)];
+      });
+    });
+    stale.forEach(id => { historyLoading[key(id)] = job; });
+  }
+  await Promise.all(ids.map(id => historyLoading[key(id)]).filter(Boolean));
+  return Object.fromEntries(ids.filter(id => historyCache[key(id)]).map(id => [id, historyCache[key(id)].series]));
 }
 
 async function renderPortfolioChart(timeframe) {
-  // Each position keeps its own addedAt so the chart can show $0 before it
-  // existed and jump up on the day it was actually added — not "current
-  // amount applied to the whole history" the way the first version worked.
+  const myToken = ++chartRequestToken;
   const positions = [];
+  const names = {};
   holdings.forEach(h => {
-    if (h.id) positions.push({ id: h.id, amount: h.amount, addedAt: h.addedAt || 0 });
+    if (h.id) { positions.push({ id: h.id, amount: h.amount, addedAt: h.addedAt || 0 }); names[h.id] = h.symbol; }
   });
   wallets.forEach(w => {
     const meta = walletMeta(w);
-    if (meta && w.balance && !meta.id.startsWith('bsc:')) positions.push({ id: meta.id, amount: w.balance, addedAt: w.addedAt || 0 });
+    if (w.balance) { positions.push({ id: meta.id, amount: w.balance, addedAt: w.addedAt || 0 }); names[meta.id] = meta.symbol; }
   });
-
   const ids = [...new Set(positions.map(p => p.id))];
   if (ids.length === 0) {
     portfolioChart.innerHTML = '';
-    portfolioChartStatus.textContent = wallets.some(w => w.token && w.balance)
-      ? 'No price history available for this token.'
-      : 'Add a holding to see a chart.';
+    portfolioChartStatus.textContent = 'Add a holding to see a chart.';
     return;
   }
 
-  const myToken = ++chartRequestToken;
   portfolioChartStatus.textContent = 'Loading chart…';
-
-  const days = TIMEFRAME_DAYS[timeframe];
-  chartCache[timeframe] = chartCache[timeframe] || {};
-  const cache = chartCache[timeframe];
-  const missing = ids.filter(id => !cache[id]);
-
-  if (missing.length > 0) {
-    const results = await Promise.all(missing.map(id => fetchCoinHistory(id, days)));
-    missing.forEach((id, i) => { cache[id] = results[i]; });
-  }
-
+  const history = await getHistory(ids, timeframe);
   if (myToken !== chartRequestToken) return; // a newer request superseded this one
 
-  const validSeries = ids.map(id => cache[id]).filter(s => s && s.length > 1);
-  if (validSeries.length === 0) {
+  const loaded = ids.filter(id => history[id]);
+  if (loaded.length === 0) {
     portfolioChart.innerHTML = '';
-    portfolioChartStatus.textContent = 'Could not load chart data — try refresh.';
+    portfolioChartStatus.textContent = 'Could not load price history. Tap refresh to try again.';
     return;
   }
 
-  // Different coins can come back with slightly different point counts;
-  // align them from the most recent point backward so "now" always matches.
-  const minLen = Math.min(...validSeries.map(s => s.length));
-  const points = [];
-  for (let j = 0; j < minLen; j++) {
+  // Coins report at slightly different times, so read each one's latest known
+  // price at every step of the most detailed series.
+  const grid = loaded.map(id => history[id]).reduce((a, b) => b.length > a.length ? b : a).map(p => p[0]);
+  const cursor = {};
+  const slack = grid.length > 1 ? grid[1] - grid[0] : 0;
+  const points = grid.map(t => {
     let value = 0;
-    let ts = null;
-
-    // Look up each id's price at this aligned index once, then apply it to
-    // every position on that id that already existed by this timestamp.
-    const priceAtJ = {};
-    ids.forEach(id => {
-      const s = cache[id];
-      if (s && s.length >= minLen) {
-        const point = s[s.length - minLen + j];
-        if (point) {
-          priceAtJ[id] = point[1];
-          ts = point[0];
-        }
-      }
+    const priceAt = {};
+    loaded.forEach(id => {
+      const series = history[id];
+      let c = cursor[id] ?? -1;
+      while (c + 1 < series.length && series[c + 1][0] <= t) c++;
+      cursor[id] = c;
+      if (c >= 0) priceAt[id] = series[c][1];
+      else if (series[0][0] - t <= slack) priceAt[id] = series[0][1];
     });
-
     positions.forEach(p => {
-      if (ts !== null && ts >= p.addedAt && priceAtJ[p.id] !== undefined) {
-        value += priceAtJ[p.id] * p.amount;
-      }
+      if (priceAt[p.id] !== undefined && (chartMode === 'full' || t >= p.addedAt)) value += priceAt[p.id] * p.amount;
     });
-
-    points.push({ t: ts, v: value });
-  }
-
+    return { t, v: value };
+  });
+  // End on the live price, so the line finishes at today's value.
+  const latest = id => prices[id] ?? history[id][history[id].length - 1][1];
+  if (points.length > 2 && Date.now() - points[points.length - 1].t < slack / 2) points.pop(); // the live value replaces it
+  points.push({ t: Date.now(), v: positions.reduce((sum, p) => history[p.id] ? sum + latest(p.id) * p.amount : sum, 0) });
   drawPortfolioChart(points);
-  portfolioChartStatus.textContent = '';
+
+  const left = ids.filter(id => !history[id]).map(id => names[id]);
+  portfolioChartStatus.textContent = left.length ? 'Not in this chart: ' + left.join(', ')
+    : chartMode === 'added' && points.slice(0, -1).every(p => p.v === 0) ? 'You added these after this timeline’s last point. Switch to “Current holdings” to see price history.'
+    : '';
+
+  // Take the % change from the same history, so the badge and the line agree.
+  loaded.forEach(id => {
+    const first = history[id][0][1];
+    const covers = Date.now() - history[id][0][0] > TIMEFRAME_DAYS[timeframe] * 864e5 * 0.9;
+    if (covers && first > 0) changePercents[timeframe][id] = (latest(id) / first - 1) * 100;
+  });
+  renderChangeBadge(currentTotal);
+}
+
+const chartModeTabs = document.getElementById('chartModeTabs');
+function setChartMode(mode) {
+  chartMode = mode;
+  chartModeTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+chartModeTabs.addEventListener('click', e => {
+  const mode = e.target.dataset.mode;
+  if (!mode) return;
+  setChartMode(mode);
+  window.storage.set(CHART_MODE_KEY, mode, false).catch(() => {});
+  renderPortfolioChart(selectedTimeframe);
+});
+
+let chartView = null; // what's on screen, for reading values by touch or mouse
+const CHART_W = 600, CHART_H = 200, CHART_TOP = 34, CHART_BOTTOM = 28;
+
+function chartMoney(v) {
+  return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function chartDate(t, detailed) {
+  const d = new Date(t);
+  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  if (selectedTimeframe === '24h') return detailed ? d.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + time : time;
+  const long = selectedTimeframe === '6m' || selectedTimeframe === '1y';
+  const date = d.toLocaleDateString('en-US', long ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' });
+  return detailed && selectedTimeframe === '7d' ? date + ', ' + time : date;
 }
 
 function drawPortfolioChart(points) {
+  chartView = null;
   if (points.length < 2) {
     portfolioChart.innerHTML = '';
     return;
   }
-
   const values = points.map(p => p.v);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = (max - min) || 1;
-  const w = 600, h = 140, pad = 6;
+  const min = Math.min(...values), max = Math.max(...values);
+  // The scale never zooms in past 2% of the value, so tiny moves look tiny.
+  const span = Math.max(max - min, Math.abs(max) * 0.02, 0.01);
+  const low = (min + max) / 2 - span / 2;
+  const t0 = points[0].t, t1 = points[points.length - 1].t;
+  const x = t => (t - t0) / ((t1 - t0) || 1) * CHART_W;
+  const y = v => CHART_TOP + (CHART_H - CHART_TOP - CHART_BOTTOM) * (1 - (v - low) / span);
 
-  const coords = points.map((p, i) => {
-    const x = pad + (i / (points.length - 1)) * (w - pad * 2);
-    const y = pad + (h - pad * 2) * (1 - (p.v - min) / range);
-    return [x, y];
-  });
-
-  const pathD = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0].toFixed(1) + ',' + c[1].toFixed(1)).join(' ');
-  const areaD = pathD + ` L${coords[coords.length - 1][0].toFixed(1)},${h - pad} L${coords[0][0].toFixed(1)},${h - pad} Z`;
-
-  const isUp = values[values.length - 1] >= values[0];
-  const lineColor = isUp ? '#3ADC94' : '#FF5C7A';
+  const line = points.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ',' + y(p.v).toFixed(1)).join(' ');
+  const color = values[values.length - 1] >= values[0] ? 'var(--sage)' : 'var(--rust)';
+  const startY = y(values[0]).toFixed(1);
 
   portfolioChart.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:140px;display:block;">
-      <defs>
-        <linearGradient id="chartFillGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.32"/>
-          <stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <path d="${areaD}" fill="url(#chartFillGrad)" stroke="none"/>
-      <path d="${pathD}" fill="none" stroke="${lineColor}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <svg viewBox="0 0 ${CHART_W} ${CHART_H}" preserveAspectRatio="none" style="color:${color}" role="img"
+      aria-label="Portfolio value from ${chartMoney(values[0])} to ${chartMoney(values[values.length - 1])}, high ${chartMoney(max)}, low ${chartMoney(min)}">
+      <defs><linearGradient id="chartFillGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="currentColor" stop-opacity="0.26"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="${line} L${CHART_W},${CHART_H} L0,${CHART_H} Z" fill="url(#chartFillGrad)" stroke="none"/>
+      <path class="chart-start" d="M0,${startY} L${CHART_W},${startY}" vector-effect="non-scaling-stroke"/>
+      <path d="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </svg>
-  `;
+    <div class="chart-top"><span>High ${chartMoney(max)}</span><span>Low ${chartMoney(min)}</span></div>
+    <div class="chart-dates"><span>${chartDate(t0)}</span><span>${chartDate((t0 + t1) / 2)}</span><span>${selectedTimeframe === '24h' ? 'Now' : 'Today'}</span></div>
+    <div class="chart-cursor" style="color:${color}"><i></i></div>`;
+  chartView = { points, x, y, t0, t1 };
 }
+
+// Drag a finger or move the mouse along the chart to read any point.
+function readChart(e) {
+  if (!chartView) return;
+  const { points, x, y, t0, t1 } = chartView;
+  const box = portfolioChart.getBoundingClientRect();
+  const t = t0 + Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * (t1 - t0);
+  const p = points.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a);
+  const cursor = portfolioChart.querySelector('.chart-cursor');
+  cursor.style.left = x(p.t) / CHART_W * 100 + '%';
+  cursor.firstElementChild.style.top = y(p.v) / CHART_H * 100 + '%';
+  const diff = p.v - points[0].v;
+  const pct = points[0].v > 0 ? ` (${diff < 0 ? '−' : '+'}${Math.abs(diff / points[0].v * 100).toFixed(2)}%)` : '';
+  portfolioChart.querySelector('.chart-top').innerHTML =
+    `<b>${chartMoney(p.v)}${chartMode === 'full' ? pct : ''}</b><span>${chartDate(p.t, true)}</span>`;
+  portfolioChart.classList.add('reading');
+}
+function stopReading() {
+  if (!chartView || !portfolioChart.classList.contains('reading')) return;
+  portfolioChart.classList.remove('reading');
+  const values = chartView.points.map(p => p.v);
+  portfolioChart.querySelector('.chart-top').innerHTML =
+    `<span>High ${chartMoney(Math.max(...values))}</span><span>Low ${chartMoney(Math.min(...values))}</span>`;
+}
+portfolioChart.addEventListener('pointerdown', readChart);
+portfolioChart.addEventListener('pointermove', readChart);
+['pointerleave', 'pointerup', 'pointercancel'].forEach(n => portfolioChart.addEventListener(n, stopReading));
 
 timeframeTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('.tf-btn');
   if (!btn) return;
   selectedTimeframe = btn.dataset.tf;
-  document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+  timeframeTabs.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   render();
 });
@@ -1703,8 +1945,32 @@ async function detectQanx() {
   }));
 }
 
+// Tokens added while CoinGecko was busy get their coin id here, which also lets
+// them merge with manual entries of the same coin and show a chart.
+async function linkTokensToCoinGecko() {
+  const byAddress = new Map();
+  wallets.filter(w => w.token).forEach(w => {
+    const key = w.token.address.toLowerCase();
+    byAddress.set(key, [...(byAddress.get(key) || []), w.token]);
+  });
+  await Promise.all([...byAddress].map(async ([address, tokens]) => {
+    let id = tokens.find(t => t.cgId)?.cgId;
+    if (!id && !tokens.some(t => t.unlisted)) {
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/coins/binance-smart-chain/contract/${address}`);
+        if (res.ok) id = (await res.json()).id;
+        else if (res.status === 404) tokens.forEach(t => { t.unlisted = true; });
+      } catch (e) {
+        // try again next refresh
+      }
+    }
+    if (id) tokens.forEach(t => { t.cgId = id; });
+  }));
+}
+
 async function fetchPrices() {
   await detectQanx();
+  await linkTokensToCoinGecko();
   const ids = new Set(holdings.map(h => h.id).filter(Boolean));
   wallets.forEach(w => ids.add(walletMeta(w).id));
   const idList = [...ids].filter(id => !id.startsWith('bsc:')); // CoinGecko ids
@@ -1738,35 +2004,37 @@ async function fetchPrices() {
     lastUpdated = new Date();
   }));
 
+  // CoinGecko is limited and sometimes answers nothing: ask DefiLlama instead.
+  const noPrice = idList.filter(id => !prices[id]);
+  if (noPrice.length > 0) {
+    try {
+      const res = await fetch(`https://coins.llama.fi/prices/current/${noPrice.map(llamaKey).join(',')}`);
+      const coins = Object.fromEntries(Object.entries((await res.json()).coins || {}).map(([k, v]) => [k.toLowerCase(), v]));
+      noPrice.forEach(id => {
+        const price = coins[llamaKey(id).toLowerCase()]?.price;
+        if (price) { prices[id] = price; lastUpdated = new Date(); }
+      });
+    } catch (e) {
+      // DEX Screener below covers tokens
+    }
+  }
+
+  // CoinGecko didn't price a token: use DEX Screener's price for it instead.
+  const unpriced = new Map(wallets.filter(w => w.token?.cgId && !prices[w.token.cgId]).map(w => [w.token.cgId, w.token.address]));
+  await Promise.all([...unpriced].map(async ([id, address]) => {
+    const info = await fetchBscDexInfo(address);
+    if (!info) return;
+    prices[id] = info.price;
+    changePercents['24h'][id] = info.change24h;
+    lastUpdated = new Date();
+  }));
+
   await fetchWalletBalances();
   render();
 
-  // 6-month change isn't offered by the markets endpoint, and computing it needs a
-  // separate historical-chart call per coin, so fetch it lazily and cache for an hour.
-  if (idList.length > 0 && Date.now() - sixMonthFetchedAt > 60 * 60 * 1000) {
-    fetchSixMonthChange(idList).then(render);
-  }
-
   refreshBtn.disabled = false;
   refreshBtn.textContent = '↻ refresh prices';
-}
-
-async function fetchSixMonthChange(idList) {
-  sixMonthFetchedAt = Date.now();
-  await Promise.all(idList.map(async (id) => {
-    try {
-      const res = await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=180&interval=daily`);
-      const data = await res.json();
-      const points = data.prices; // [ [timestamp, price], ... ]
-      if (points && points.length > 1) {
-        const startPrice = points[0][1];
-        const latestPrice = prices[id] ?? points[points.length - 1][1];
-        changePercents['6m'][id] = startPrice > 0 ? ((latestPrice - startPrice) / startPrice) * 100 : null;
-      }
-    } catch (e) {
-      // leave whatever was cached before; badge just shows "—" if nothing's there yet
-    }
-  }));
+  updateRecap();
 }
 
 // --- BNB Chain ------------------------------------------------------------
@@ -2611,8 +2879,606 @@ qanxBscBtn.addEventListener('click', checkBscRank);
 qanxTopRefreshBtn.addEventListener('click', fetchQanxTopHolders);
 loadQanxWallets();
 
+// --- Matrix rain ---------------------------------------------------------
+// Some columns spell out the tickers you hold. Pauses when the tab is hidden.
+const rain = document.getElementById('rain');
+const rainCtx = rain.getContext('2d');
+let rainCols = [];
+let viewW = 0, viewH = 0;
+function sizeRain() {
+  if (viewW === innerWidth && Math.abs(viewH - innerHeight) < 120) return; // ignore phone address bar
+  viewW = innerWidth;
+  viewH = innerHeight;
+  const sharp = Math.min(2, devicePixelRatio || 1);
+  rain.width = viewW * sharp;
+  rain.height = viewH * sharp;
+  rainCtx.setTransform(sharp, 0, 0, sharp, 0, 0);
+  rainCols = Array.from({ length: Math.ceil(innerWidth / 16) }, () => ({ y: Math.random() * innerHeight / 16, speed: 0.4 + Math.random() * 0.6, word: null }));
+  resetBackdrop();
+}
+// Epic, legendary and mythic skins swap the rain for their own scene. Everything
+// moves slowly, glows softly and never flashes.
+let motes = [];
+let tick = 0;
+const glowCache = {};
+function glowSprite(rgb) { // a soft ball of light, drawn once and reused
+  if (glowCache[rgb]) return glowCache[rgb];
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, `rgba(${rgb}, 1)`); g.addColorStop(0.2, `rgba(${rgb}, 0.5)`); g.addColorStop(0.5, `rgba(${rgb}, 0.12)`); g.addColorStop(1, `rgba(${rgb}, 0)`);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return glowCache[rgb] = c;
+}
+function resetBackdrop() {
+  if (!viewW) return;
+  rainCtx.globalAlpha = 1;
+  rainCtx.globalCompositeOperation = 'source-over';
+  rainCtx.clearRect(0, 0, viewW, viewH);
+  const count = { dust: 90, embers: 80, snow: 110, runes: 46, warp: 150, lattice: 26, hex: 30, arcs: 44, veil: 40, pairs: 22, ripples: 36 }[SKINS[fun.skin].fx] || 0;
+  motes = Array.from({ length: count }, () => ({
+    x: Math.random(), y: Math.random(), z: Math.random(), phase: Math.random() * 7,
+    node: Math.floor(Math.random() * 64), axis: Math.floor(Math.random() * 3)
+  }));
+  if (calmMotion) { if (SKINS[fun.skin].fx) { tick = 200; drawScene(); } else for (let i = 0; i < 60; i++) drawRain(); }
+}
+const wrap01 = v => (v + 1) % 1;
+function drawScene() {
+  const { fx, rgb } = SKINS[fun.skin];
+  const c = rainCtx, w = viewW, h = viewH, big = Math.max(w, h);
+  tick++;
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+  c.clearRect(0, 0, w, h);
+  c.globalCompositeOperation = 'lighter';
+  const glow = (x, y, size, alpha, color = rgb) => {
+    c.globalAlpha = Math.max(0, Math.min(1, alpha));
+    c.drawImage(glowSprite(color), x - size, y - size, size * 2, size * 2);
+  };
+  const breathe = (speed, phase = 0) => 0.5 + 0.5 * Math.sin(tick * speed + phase);
+
+  // Fine drifting motes shared by the epic scenes.
+  const drift = (alpha, color) => motes.forEach(m => {
+    m.x = wrap01(m.x + Math.sin(tick / 150 + m.phase) * 0.0004);
+    m.y = wrap01(m.y - 0.0002 - m.z * 0.0005);
+    glow(m.x * w, m.y * h, 2 + m.z * 6, alpha * (0.4 + 0.6 * breathe(0.025, m.phase)), color);
+  });
+
+  if (fx === 'hex') { // a honeycomb ward that lights up in slow waves
+    const size = 34, dx = size * 1.5, dy = size * Math.sqrt(3);
+    glow(w * (0.5 + 0.3 * Math.sin(tick / 240)), h * (0.45 + 0.25 * Math.cos(tick / 280)), big * 0.45, 0.24);
+    c.strokeStyle = `rgb(${rgb})`; c.lineWidth = 1;
+    for (let col = 0; col * dx < w + size * 2; col++) for (let row = 0; row * dy < h + dy; row++) {
+      const x = col * dx, y = row * dy + (col % 2 ? dy / 2 : 0);
+      const lit = Math.max(0, Math.sin(x / 150 + y / 210 - tick / 48) * Math.sin(x / 230 - y / 170 + tick / 90)) ** 2;
+      c.globalAlpha = 0.07 + lit * 0.45;
+      c.beginPath();
+      for (let k = 0; k < 6; k++) c[k ? 'lineTo' : 'moveTo'](x + Math.cos(k * Math.PI / 3) * (size - 3), y + Math.sin(k * Math.PI / 3) * (size - 3));
+      c.closePath(); c.stroke();
+      if (lit > 0.15) glow(x, y, size * 1.25, lit * 0.32);
+    }
+    drift(0.6, '205, 228, 255');
+  } else if (fx === 'arcs') { // slow crescent sword trails
+    glow(w * 0.5, h * 0.5, big * 0.5, 0.2 + 0.06 * breathe(0.015));
+    c.lineCap = 'butt';
+    for (let i = 0; i < 4; i++) {
+      const t = (tick / 260 + i / 4) % 1, cycle = Math.floor(tick / 260 + i / 4);
+      const spot = n => Math.abs(Math.sin((cycle * 4 + i) * 12.9 + n * 78.2) * 43758.5) % 1;
+      const cx = w * (0.1 + 0.8 * spot(1)), cy = h * (0.15 + 0.7 * spot(2)), radius = big * (0.2 + 0.16 * spot(3)), from = spot(4) * 7;
+      const head = from + (1 - (1 - t) ** 3) * 2.6, alpha = Math.sin(Math.PI * t);
+      const tip = x => [cx + Math.cos(x) * radius, cy + Math.sin(x) * radius];
+      for (let k = 0; k < 22; k++) { // soft light along the swing
+        const f = 1 - k / 22;
+        glow(...tip(head - k * 0.055), 12 + f * 26, alpha * f * f * 0.2);
+      }
+      // the blade itself: one smooth crescent, thick at the front, fading to nothing
+      const g = c.createLinearGradient(...tip(head), ...tip(head - 1.3));
+      g.addColorStop(0, 'rgba(255, 236, 236, 0.95)'); g.addColorStop(0.3, `rgba(${rgb}, 0.6)`); g.addColorStop(1, `rgba(${rgb}, 0)`);
+      c.globalAlpha = alpha * 0.75; c.fillStyle = g;
+      c.beginPath();
+      for (let k = 0; k <= 30; k++) { const a = head - k / 30 * 1.3, q = radius + 5 * Math.sin(Math.PI * Math.min(1, k / 30 * 0.9 + 0.1)); c[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * q, cy + Math.sin(a) * q); }
+      for (let k = 30; k >= 0; k--) c.lineTo(...tip(head - k / 30 * 1.3));
+      c.fill();
+      glow(cx + Math.cos(head) * radius, cy + Math.sin(head) * radius, 26, alpha * 0.6);
+    }
+    drift(0.6);
+  } else if (fx === 'veil') { // folds of dark silk
+    glow(w * (0.5 + 0.35 * Math.sin(tick / 250)), h * 0.3, big * 0.45, 0.26);
+    glow(w * (0.5 - 0.35 * Math.sin(tick / 290)), h * 0.75, big * 0.45, 0.24, '110, 120, 210');
+    c.lineWidth = 1;
+    for (let band = 0; band < 3; band++) for (let k = 0; k < 16; k++) {
+      c.globalAlpha = 0.36 * Math.sin((k + 1) / 17 * Math.PI) * (0.55 + 0.45 * breathe(0.014, band * 2));
+      c.strokeStyle = `rgb(${band === 1 ? '140, 160, 235' : rgb})`;
+      c.beginPath();
+      for (let x = -10; x <= w + 14; x += 14) {
+        const y = h * (0.2 + band * 0.3) + Math.sin(x / 140 + tick / 100 + band * 2 + k * 0.07) * h * 0.08 + Math.sin(x / 75 - tick / 135 + k * 0.13) * h * 0.035 + (k - 8) * 6 * Math.sin(x / 190 + tick / 160 + band);
+        c[x < 0 ? 'moveTo' : 'lineTo'](x, y);
+      }
+      c.stroke();
+    }
+    drift(0.55, '225, 210, 255');
+  } else if (fx === 'pairs') { // linked particles that always mirror each other
+    const cx = w / 2, cy = h / 2;
+    glow(cx, cy, big * 0.45, 0.22 + 0.08 * breathe(0.016));
+    motes.forEach(m => {
+      const a = m.phase + tick * (0.0016 + m.z * 0.0022), wave = Math.sin(tick / 120 + m.phase * 3);
+      const x = Math.cos(a) * w * (0.16 + 0.36 * m.x), y = Math.sin(a * (m.node % 2 ? 1 : 2)) * h * (0.12 + 0.34 * m.y);
+      const pulse = 0.5 + 0.5 * wave;
+      c.globalAlpha = 0.05 + pulse * 0.17; c.strokeStyle = `rgb(${rgb})`; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(cx + x, cy + y);
+      c.bezierCurveTo(cx + x * 0.4 - y * 0.35, cy + y * 0.4 + x * 0.35, cx - x * 0.4 - y * 0.35, cy - y * 0.4 + x * 0.35, cx - x, cy - y);
+      c.stroke();
+      [1, -1].forEach(side => {
+        glow(cx + x * side, cy + y * side, 7 + pulse * 9, 0.4 + pulse * 0.5, side > 0 ? rgb : '150, 200, 245');
+        glow(cx + x * side, cy + y * side, 3, 0.9, '240, 255, 250');
+      });
+    });
+  } else if (fx === 'ripples') { // rings that spread, slow down and settle
+    glow(w / 2, h * 0.45, big * 0.5, 0.2 + 0.07 * breathe(0.013));
+    for (let i = 0; i < 5; i++) {
+      const t = (tick / 340 + i / 5) % 1, cycle = Math.floor(tick / 340 + i / 5);
+      const spot = n => Math.abs(Math.sin((cycle * 5 + i) * 7.7 + n * 41.3) * 9543.7) % 1;
+      const x = w * (0.1 + 0.8 * spot(1)), y = h * (0.1 + 0.8 * spot(2)), reach = big * (0.14 + 0.16 * spot(3)), open = 1 - (1 - t) ** 3;
+      for (let k = 0; k < 4; k++) {
+        const q = open * reach - k * 17;
+        if (q <= 0) continue;
+        c.globalAlpha = Math.sin(Math.PI * Math.min(1, t * 1.02)) * (0.24 - k * 0.05); c.strokeStyle = `rgb(${rgb})`; c.lineWidth = 2.2 - k * 0.45;
+        c.beginPath(); c.arc(x, y, q, 0, 7); c.stroke();
+      }
+      glow(x, y, 34, (1 - t) * Math.min(1, t * 8) * 0.6);
+    }
+    drift(0.65, '255, 232, 200');
+  } else if (fx === 'dust') { // light shafts with gold drifting through them
+    for (let i = 0; i < 4; i++) { // stretched soft light, so beams have no hard edge
+      c.save();
+      c.translate(w * (0.05 + i * 0.3) + Math.sin(tick / 210 + i * 2) * w * 0.07, h * 0.28);
+      c.rotate(-0.28);
+      c.globalAlpha = 0.16 + 0.2 * breathe(0.011, i * 1.9);
+      c.drawImage(glowSprite(rgb), -w * 0.17, -h * 0.65, w * 0.34, h * 1.3);
+      c.restore();
+    }
+    motes.forEach(m => {
+      m.x = wrap01(m.x + Math.sin(m.y * 7 + tick / 170 + m.phase) * 0.0007);
+      m.y = wrap01(m.y + 0.0002 + m.z * 0.0006);
+      const near = m.z * m.z;
+      glow(m.x * w, m.y * h, 3 + near * 15, 0.25 + 0.6 * breathe(0.03, m.phase));
+    });
+  } else if (fx === 'embers') { // a forge below the screen, sparks curling up
+    glow(w * 0.5, h * 1.06, big * 0.72, 0.5 + 0.08 * breathe(0.02));
+    glow(w * (0.5 + 0.3 * Math.sin(tick / 190)), h * 1.04, big * 0.38, 0.28, '232, 110, 80');
+    motes.forEach(m => {
+      m.y -= 0.0011 + m.z * 0.0024;
+      if (m.y < -0.03) { m.y = 1.03; m.x = Math.random(); }
+      const at = back => { const y = m.y + back; return [(m.x + Math.sin(y * 9 + m.phase + tick / 120) * 0.035) * w, y * h]; };
+      const life = Math.max(0, m.y) ** 0.8, [x, y] = at(0);
+      glow(x, y, 3 + m.z * 9, life * (0.5 + 0.4 * breathe(0.05, m.phase)), m.z > 0.5 ? '255, 205, 140' : rgb);
+      c.globalAlpha = life * 0.4; c.strokeStyle = `rgb(${rgb})`; c.lineWidth = 0.6 + m.z;
+      c.beginPath(); c.moveTo(x, y); for (let k = 1; k < 5; k++) c.lineTo(...at(k * 0.006)); c.stroke();
+    });
+  } else if (fx === 'snow') { // northern lights over three depths of snow
+    ['110, 214, 190', '130, 176, 240', '176, 160, 240'].forEach((color, i) => {
+      for (let x = -40; x <= w + 40; x += 16) {
+        const y = h * (0.2 + i * 0.09) + Math.sin(x / 130 + tick / (95 + i * 30) + i * 2) * h * 0.06 + Math.sin(x / 57 - tick / 130) * h * 0.02;
+        c.globalAlpha = 0.09 + 0.07 * Math.sin(x / 90 + tick / 80 + i * 3);
+        c.drawImage(glowSprite(color), x - 45, y - h * 0.2, 90, h * 0.4);
+      }
+    });
+    motes.forEach(m => {
+      m.y = wrap01(m.y + 0.0005 + m.z * m.z * 0.0024);
+      m.x = wrap01(m.x + (Math.sin(tick / 85 + m.phase) * 0.0005 + 0.0002) * (0.4 + m.z));
+      const near = m.z > 0.92;
+      glow(m.x * w, m.y * h, near ? 17 : 2 + m.z * 5, near ? 0.28 : 0.35 + m.z * 0.5, '225, 242, 255');
+    });
+  } else if (fx === 'runes') { // a gate that draws light into its center
+    const cx = w / 2, cy = h * 0.5, gate = Math.min(w * 1.15, h) * 0.47;
+    glow(cx, cy, gate * 1.25, 0.24 + 0.12 * breathe(0.018));
+    const marks = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 1;
+    [[0.4, 12, 1], [0.69, 18, -0.62], [1, 26, 0.4]].forEach(([size, n, spin], ring) => {
+      const radius = gate * size, turn = tick * 0.0022 * spin;
+      c.strokeStyle = `rgb(${rgb})`; c.globalAlpha = 0.34;
+      [radius - 17, radius + 17].forEach(q => { c.beginPath(); c.arc(cx, cy, q, 0, 7); c.stroke(); });
+      for (let i = 0; i < n; i++) { // a wave of light travels around each ring
+        const a = i / n * Math.PI * 2 + turn, lit = breathe(0.022, -i / n * Math.PI * 2 * (spin > 0 ? 1 : -1) + ring) ** 3;
+        const x = cx + Math.sin(a) * radius, y = cy - Math.cos(a) * radius;
+        if (lit > 0.2) glow(x, y, 21, lit * 0.45);
+        c.save(); c.translate(x, y); c.rotate(a);
+        c.globalAlpha = 0.28 + lit * 0.72; c.fillStyle = `rgb(${rgb})`; c.font = '19px serif';
+        c.fillText(marks[(i + ring * 5) % marks.length], 0, 0);
+        c.restore();
+      }
+    });
+    c.save(); c.translate(cx, cy); c.strokeStyle = `rgb(${rgb})`; c.globalAlpha = 0.26;
+    [1, -1].forEach(dir => { c.rotate(tick * 0.0012 * dir); c.beginPath(); for (let i = 0; i <= 3; i++) { const a = i * Math.PI * 2 / 3 + (dir > 0 ? 0 : Math.PI); c[i ? 'lineTo' : 'moveTo'](Math.sin(a) * gate * 0.37, -Math.cos(a) * gate * 0.37); } c.stroke(); });
+    c.restore();
+    motes.forEach(m => {
+      m.z -= 0.0022; if (m.z <= 0) { m.z = 1; m.phase = Math.random() * 7; }
+      const a = m.phase + (1 - m.z) * 2.6, d = m.z * gate * 1.35;
+      glow(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3 + m.x * 4, Math.sin(m.z * Math.PI) * 0.85, '225, 205, 255');
+    });
+  } else if (fx === 'aurora') { // color clouds under two interfering waves
+    for (let i = 0; i < 4; i++) {
+      const x = w * (0.5 + 0.45 * Math.sin(tick / 210 + i * 1.7)), y = h * (0.5 + 0.42 * Math.cos(tick / 260 + i * 2.1)), size = big * 0.45;
+      const hue = (tick * 0.2 + i * 75) % 360;
+      const g = c.createRadialGradient(x, y, 0, x, y, size);
+      g.addColorStop(0, `hsla(${hue}, 60%, 60%, 0.42)`); g.addColorStop(1, `hsla(${hue}, 60%, 60%, 0)`);
+      c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, w, h);
+    }
+    c.lineWidth = 1.2;
+    [[0.22, 0.3], [0.78, 0.7]].forEach(([x, y], k) => {
+      for (let i = 0; i < 13; i++) {
+        const q = ((i * 52 + tick * 0.45) % 676);
+        c.globalAlpha = 0.17 * Math.sin(q / 676 * Math.PI); c.strokeStyle = `hsl(${(tick * 0.2 + q * 0.35 + k * 120) % 360}, 65%, 78%)`;
+        c.beginPath(); c.arc(x * w, y * h, q, 0, 7); c.stroke();
+      }
+    });
+    if (tick % 6 === 0) { // the accent color drifts with it
+      const hue = (tick * 0.2 + 250) % 360;
+      const rgbOf = (l, sat) => [0, 8, 4].map(n => { const k = (n + hue / 30) % 12; return Math.round(255 * (l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }).join(', ');
+      setAccent(rgbOf(0.75, 0.6), `rgb(${rgbOf(0.75, 0.6)})`, `rgb(${rgbOf(0.87, 0.6)})`);
+    }
+  } else if (fx === 'warp') { // drifting through a nebula
+    glow(w * (0.5 + 0.2 * Math.sin(tick / 260)), h * 0.42, big * 0.52, 0.5, '70, 130, 190');
+    glow(w * (0.5 - 0.25 * Math.sin(tick / 310)), h * 0.62, big * 0.42, 0.42, '140, 95, 190');
+    c.lineCap = 'round';
+    motes.forEach((m, i) => {
+      m.z -= 0.0032;
+      if (m.z <= 0.05) { m.z = 1; m.x = Math.random(); m.y = Math.random(); }
+      const twist = tick * 0.0007, dx = (m.x - 0.5) * big, dy = (m.y - 0.5) * big;
+      const at = z => [w / 2 + (dx * Math.cos(twist) - dy * Math.sin(twist)) / z * 0.32, h / 2 + (dx * Math.sin(twist) + dy * Math.cos(twist)) / z * 0.32];
+      const near = 1 - m.z, [x, y] = at(m.z), color = i % 4 ? rgb : '205, 180, 250';
+      c.globalAlpha = near * 0.65; c.strokeStyle = `rgb(${color})`; c.lineWidth = 0.5 + near * 1.8;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(...at(m.z + 0.03)); c.stroke();
+      glow(x, y, 2 + near * 8, near * 0.8, color);
+    });
+  } else if (fx === 'lattice') { // a turning crystal lattice with signals running along it
+    const a = tick * 0.0028, tilt = 0.5 + 0.2 * Math.sin(tick / 330), unit = Math.min(w * 0.36, h * 0.24);
+    const project = (x, y, z) => {
+      const x1 = x * Math.cos(a) - z * Math.sin(a), z1 = x * Math.sin(a) + z * Math.cos(a);
+      const y1 = y * Math.cos(tilt) - z1 * Math.sin(tilt), z2 = y * Math.sin(tilt) + z1 * Math.cos(tilt);
+      const k = 5 / (5 + z2);
+      return [w / 2 + x1 * unit * k, h / 2 + y1 * unit * k, k];
+    };
+    const pos = n => [(n & 3) - 1.5, ((n >> 2) & 3) - 1.5, (n >> 4) - 1.5];
+    const step = [1, 4, 16];
+    const pts = Array.from({ length: 64 }, (_, n) => project(...pos(n)));
+    glow(w / 2, h / 2, unit * 2.6, 0.2 + 0.08 * breathe(0.017), '160, 120, 230');
+    c.lineWidth = 1; c.strokeStyle = `rgb(${rgb})`;
+    for (let n = 0; n < 64; n++) for (let d = 0; d < 3; d++) {
+      if (((n >> (d * 2)) & 3) === 3) continue;
+      const p = pts[n], q = pts[n + step[d]];
+      c.globalAlpha = Math.max(0.05, (p[2] - 0.6) * 0.27);
+      c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke();
+    }
+    pts.forEach((p, n) => glow(p[0], p[1], 5 * p[2], (p[2] - 0.5) * (0.65 + 0.4 * breathe(0.03, n))));
+    motes.forEach(m => {
+      m.x += 0.018;
+      if (m.x >= 1 || ((m.node >> (m.axis * 2)) & 3) === 3) {
+        if (((m.node >> (m.axis * 2)) & 3) !== 3) m.node += step[m.axis]; else m.node = Math.floor(Math.random() * 64);
+        m.x = 0; m.axis = Math.floor(Math.random() * 3);
+        return;
+      }
+      const p = pts[m.node], q = pts[m.node + step[m.axis]];
+      glow(p[0] + (q[0] - p[0]) * m.x, p[1] + (q[1] - p[1]) * m.x, 9, 0.85, m.z > 0.5 ? '255, 240, 205' : '205, 170, 255');
+    });
+  }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-over';
+}
+
+// Light rising out of the vault. Rarer relics get more of it.
+function vaultBurst(tier) {
+  if (calmMotion) return;
+  const n = { Common: 14, Uncommon: 24, Rare: 36, Epic: 56, Legendary: 80, Mythic: 130 }[tier];
+  const hex = TIERS[tier].color, rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+  const layer = document.createElement('canvas');
+  const sharp = Math.min(2, devicePixelRatio || 1);
+  layer.width = innerWidth * sharp; layer.height = innerHeight * sharp;
+  layer.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none';
+  document.body.appendChild(layer);
+  const c = layer.getContext('2d');
+  c.scale(sharp, sharp);
+  c.globalCompositeOperation = 'lighter';
+  const box = document.getElementById('crateText').getBoundingClientRect();
+  const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+  const bits = Array.from({ length: n }, () => ({ a: Math.random() * 7, d: 60 + Math.random() * (n > 60 ? 260 : 150), s: 4 + Math.random() * 11, late: Math.random() * 0.2 }));
+  const life = n > 60 ? 2600 : 1600, begin = performance.now();
+  const step = now => {
+    const t = (now - begin) / life;
+    if (t >= 1) return layer.remove();
+    c.clearRect(0, 0, innerWidth, innerHeight);
+    c.globalAlpha = 0.4 * Math.sin(Math.PI * Math.min(1, t * 1.3)) * Math.min(1, n / 60);
+    const halo = 110 + n * 1.5;
+    c.drawImage(glowSprite(rgb), cx - halo, cy - halo, halo * 2, halo * 2);
+    bits.forEach(b => {
+      const q = Math.max(0, Math.min(1, (t - b.late) / (1 - b.late))), out = 1 - (1 - q) ** 3;
+      c.globalAlpha = Math.sin(Math.PI * Math.min(1, q * 1.02)) * 0.8;
+      c.drawImage(glowSprite(rgb), cx + Math.cos(b.a + out * 0.7) * b.d * out - b.s, cy + Math.sin(b.a + out * 0.7) * b.d * out - out * 50 - b.s, b.s * 2, b.s * 2);
+    });
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function drawRain() {
+  const kana = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789';
+  rainCtx.fillStyle = 'rgba(20, 27, 43, 0.12)';
+  rainCtx.fillRect(0, 0, viewW, viewH);
+  rainCtx.font = "14px 'JetBrains Mono', monospace";
+  const rgb = SKINS[fun.skin].rgb;
+  rainCols.forEach((c, i) => {
+    const before = Math.floor(c.y);
+    c.y += c.speed;
+    const row = Math.floor(c.y);
+    if (row === before) return;
+    const ch = c.word ? c.word[row % c.word.length] : kana[Math.floor(Math.random() * kana.length)];
+    rainCtx.fillStyle = c.word ? '#C9D6DC' : `rgb(${rgb})`;
+    rainCtx.fillText(ch, i * 16, row * 16);
+    if (row * 16 > viewH && Math.random() > 0.95) {
+      const mine = [...groupHoldings().map(g => g.symbol), ...wallets.map(w => walletMeta(w).symbol), ...rhTokens.map(t => t.symbol)];
+      c.y = 0;
+      c.word = mine.length && Math.random() < 0.12 ? mine[Math.floor(Math.random() * mine.length)] + ' ' : null;
+    }
+  });
+}
+
+// --- XP, daily crate, "since last visit" ---------------------------
+// All saved on this device only. XP comes from visiting and achievements, never
+// from trading or adding coins every day.
+const FUN_KEY = 'ledger:fun';
+const RANKS = ['Script Kiddie', 'Node Runner', 'Chain Jacker', 'Net Ghost', 'Degen Operator', 'Architect'];
+const SKINS = {
+  matrix: { name: 'Matrix Blue', tier: 'Starter', rgb: '143, 176, 226', main: '#8FB0E2', soft: '#CDDBF2', lore: 'Standard issue for every vault keeper.' },
+  mint: { name: 'Mint', tier: 'Starter', rgb: '111, 211, 170', main: '#6FD3AA', soft: '#BEEBD9', lore: 'Freshly minted, never moved.' },
+  ice: { name: 'Ice', tier: 'Starter', rgb: '112, 204, 218', main: '#70CCDA', soft: '#BFE8EE', lore: 'Calm in any market.' },
+  amber: { name: 'Copper Miner', tier: 'Common', rgb: '226, 178, 114', main: '#E2B272', soft: '#F2DCC0', lore: 'Dug from block one with a borrowed pickaxe.' },
+  vapor: { name: 'Mempool Mist', tier: 'Common', rgb: '226, 154, 196', main: '#E29AC4', soft: '#F2D2E4', lore: 'Drifts where unconfirmed things wait.' },
+  ash: { name: 'Ashen Nonce', tier: 'Common', rgb: '185, 178, 168', main: '#B9B2A8', soft: '#E0DCD8', lore: 'A number used once, then burned.' },
+  moss: { name: 'Testnet Moss', tier: 'Common', rgb: '169, 194, 127', main: '#A9C27F', soft: '#D8E4C5', lore: 'Grows on chains nobody visits.' },
+  steel: { name: 'Hashforged Steel', tier: 'Uncommon', rgb: '157, 180, 200', main: '#9DB4C8', soft: '#D3DDE6', lore: 'Hammered 256 times. It only bends one way.' },
+  grove: { name: 'Merkle Grove', tier: 'Uncommon', rgb: '124, 201, 138', main: '#7CC98A', soft: '#C4E7CA', lore: 'Every leaf can prove it belongs to the root.' },
+  ember: { name: 'Gas Ember', tier: 'Uncommon', rgb: '240, 160, 128', main: '#F0A080', soft: '#F8D4C6', lore: 'Still warm from the last fee spike.' },
+  cold: { name: 'Cold Storage', tier: 'Uncommon', rgb: '168, 212, 238', main: '#A8D4EE', soft: '#D8ECF7', lore: 'What never goes online is hard to steal.' },
+  ultra: { name: 'Lattice Ward', tier: 'Rare', rgb: '172, 160, 232', main: '#ACA0E8', soft: '#DAD4F5', lore: 'A shield woven from problems quantum machines still find hard.' },
+  blood: { name: 'Bloodsworn Validator', tier: 'Rare', rgb: '226, 138, 130', main: '#E28A82', soft: '#F2CAC7', lore: 'Staked everything on telling the truth.' },
+  qubit: { name: 'Qubit Shard', tier: 'Rare', rgb: '95, 208, 216', main: '#5FD0D8', soft: '#B7EAED', lore: 'Neither zero nor one until you look at it.' },
+  entropy: { name: 'Entropy Rune', tier: 'Rare', rgb: '211, 213, 114', main: '#D3D572', soft: '#EBECC0', lore: 'Carved by pure chance, so nobody can guess it.' },
+  aegis: { name: 'Aegis of the Lattice', tier: 'Epic', rgb: '127, 182, 232', main: '#7FB6E8', soft: '#C5DEF5', lore: 'A shield of many small walls. Break one and the rest hold.', fx: 'hex', paper: '#121B2B' },
+  blade: { name: 'Nonceblade', tier: 'Epic', rgb: '236, 150, 160', main: '#EC96A0', soft: '#F6D0D4', lore: 'Each swing works only once. Each swing is enough.', fx: 'arcs', paper: '#1D141B' },
+  cloak: { name: 'Cloak of Zero Knowledge', tier: 'Epic', rgb: '183, 155, 232', main: '#B79BE8', soft: '#DFD2F5', lore: 'Proves you are there without showing who you are.', fx: 'veil', paper: '#18142A' },
+  staff: { name: 'Staff of Entanglement', tier: 'Epic', rgb: '127, 214, 168', main: '#7FD6A8', soft: '#C5EDD8', lore: 'Turn one end and the other already knows.', fx: 'pairs', paper: '#101D1C' },
+  helm: { name: 'Helm of Finality', tier: 'Epic', rgb: '230, 190, 134', main: '#E6BE86', soft: '#F4E2C9', lore: 'Once it settles, nothing moves it again.', fx: 'ripples', paper: '#1C1820' },
+  gold: { name: 'Genesis Relic', tier: 'Legendary', rgb: '233, 196, 106', main: '#E9C46A', soft: '#F5E4BC', lore: 'Fifty coins that were never meant to be spent.', fx: 'dust', paper: '#1B1812' },
+  shor: { name: 'Shor\u2019s Bane', tier: 'Legendary', rgb: '242, 154, 92', main: '#F29A5C', soft: '#F9D2B6', lore: 'Forged to outlast the algorithm that breaks old keys.', fx: 'embers', paper: '#1D1516' },
+  frost: { name: 'Frostkey of the Vault', tier: 'Legendary', rgb: '166, 221, 245', main: '#A6DDF5', soft: '#D7F0FA', lore: 'Turned once, ten winters ago. The lock still holds.', fx: 'snow', paper: '#111D2A' },
+  grover: { name: 'Grover\u2019s Runegate', tier: 'Legendary', rgb: '183, 156, 242', main: '#B79CF2', soft: '#DFD2F9', lore: 'Searches every door at once, and still needs a longer key.', fx: 'runes', paper: '#191629' },
+  super: { name: 'Superposition', tier: 'Mythic', rgb: '201, 165, 245', main: '#C9A5F5', soft: '#E7D6FA', lore: 'Every color at the same time, until observed.', fx: 'aurora', paper: '#14152A' },
+  qday: { name: 'Q-Day Survivor', tier: 'Mythic', rgb: '127, 227, 224', main: '#7FE3E0', soft: '#C5F2F1', lore: 'The old keys fell. Yours did not.', fx: 'warp', paper: '#0C1220' },
+  lastkey: { name: 'The Last Private Key', tier: 'Mythic', rgb: '245, 213, 138', main: '#F5D58A', soft: '#FAECCA', lore: 'One lattice. One secret. No machine has opened it.', fx: 'lattice', paper: '#15121F' },
+};
+// Drop chances in percent, and how each tier is colored.
+const TIERS = {
+  Common: { odds: 40, color: '#B4BDCB' },
+  Uncommon: { odds: 24, color: '#7CC98A' },
+  Rare: { odds: 15, color: '#7FB0EE' },
+  Epic: { odds: 11, color: '#BC98F5' },
+  Legendary: { odds: 8, color: '#F0A860' },
+  Mythic: { odds: 2, color: '#EE8FB4' }
+};
+function rollTier(r = Math.random() * 100) {
+  for (const [name, t] of Object.entries(TIERS)) {
+    if (r < t.odds) return name;
+    r -= t.odds;
+  }
+  return 'Common';
+}
+const DUPLICATE_XP = 60;
+let fun = { lastDay: null, xp: 0, skins: ['matrix', 'mint', 'ice'], skin: 'matrix', crateDay: null, seen: null, base: null };
+
+const dayKey = (offset = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+async function saveFun() {
+  try { await window.storage.set(FUN_KEY, JSON.stringify(fun), false); } catch (e) { console.error('Save failed', e); }
+}
+function levelInfo() {
+  const xp = fun.xp + unlockedAchievements.size * 40;
+  let level = 1, floor = 0;
+  while (xp >= floor + level * 100) { floor += level * 100; level++; }
+  return { level, have: xp - floor, need: level * 100 };
+}
+function setAccent(rgb, main, soft) {
+  const root = document.documentElement.style;
+  root.setProperty('--rgb', rgb);
+  root.setProperty('--brass', main);
+  root.setProperty('--brass-deep', soft);
+  root.setProperty('--rule', `rgba(${rgb}, 0.13)`);
+}
+function applySkin() {
+  const k = SKINS[fun.skin];
+  setAccent(k.rgb, k.main, k.soft);
+  document.documentElement.style.setProperty('--paper', k.paper || '#141B2B');
+  document.documentElement.style.setProperty('--paper-raised', k.paper ? `color-mix(in srgb, ${k.paper} 91%, ${k.main})` : '#1D273B');
+  document.body.classList.toggle('fx', !!k.fx);
+  document.body.classList.toggle('mythic', k.tier === 'Mythic');
+  document.body.classList.toggle('shimmer', k.tier === 'Legendary' || k.tier === 'Mythic');
+  resetBackdrop();
+}
+function renderFun() {
+  const l = levelInfo();
+  document.getElementById('hudRank').textContent = `LVL ${l.level} · ${RANKS[Math.min(RANKS.length - 1, Math.floor((l.level - 1) / 2))]}`;
+  document.getElementById('hudXp').textContent = `${l.have}/${l.need} XP`;
+  document.getElementById('xpFill').style.width = (l.have / l.need * 100) + '%';
+  const opened = fun.crateDay === dayKey();
+  const btn = document.getElementById('crateBtn');
+  btn.disabled = opened;
+  btn.textContent = opened ? 'Vault reopens after midnight' : 'Open the vault';
+  if (!opened) document.getElementById('crateText').textContent = `One free item a day. You only get repeats once a tier is complete, and those turn into ${DUPLICATE_XP} XP.`;
+  document.getElementById('oddsRow').innerHTML = Object.entries(TIERS).map(([name, t]) => `<span style="color:${t.color}">${name} ${t.odds}%</span>`).join('');
+  const all = Object.entries(SKINS);
+  document.getElementById('skinCount').textContent = `Collection ${fun.skins.filter(id => SKINS[id]).length}/${all.length} · wearing ${SKINS[fun.skin].name}`;
+  document.getElementById('skinList').innerHTML = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Uncommon', 'Common', 'Starter'].map(tier => {
+    const group = all.filter(([, k]) => k.tier === tier);
+    return `<div class="tier-name" style="color:${TIERS[tier]?.color || 'var(--ink-soft)'}">${tier} ${group.filter(([id]) => fun.skins.includes(id)).length}/${group.length}</div>` + group.map(([id, k]) => {
+      const has = fun.skins.includes(id);
+      return `<button class="skin${fun.skin === id ? ' on' : ''}" data-skin="${id}" style="--dot:${k.main}"${has ? ` title="${k.lore}"` : ' disabled'}><i></i>${has ? k.name : 'Undiscovered'}</button>`;
+    }).join('');
+  }).join('');
+}
+function showDrop(id, isNew) {
+  const k = SKINS[id];
+  document.getElementById('crateText').innerHTML = `<div class="drop" style="--tier:${TIERS[k.tier].color}">
+    <b>${k.name}</b><span>${k.tier} ${k.tier === 'Epic' ? 'gear' : 'relic'}</span><em>“${k.lore}”</em>
+    <small>${isNew ? 'New. Equipped now.' : `Already owned: +${DUPLICATE_XP} XP.`}</small></div>`;
+}
+function checkIn() {
+  if (fun.lastDay === dayKey()) return;
+  fun.lastDay = dayKey();
+  fun.xp += 50; // quiet daily visit bonus
+  saveFun();
+}
+document.getElementById('crateBtn').addEventListener('click', () => {
+  if (fun.crateDay === dayKey()) return;
+  const tier = rollTier();
+  const inTier = Object.keys(SKINS).filter(id => SKINS[id].tier === tier);
+  const unowned = inTier.filter(id => !fun.skins.includes(id));
+  const pool = unowned.length ? unowned : inTier;
+  const won = pool[Math.floor(Math.random() * pool.length)];
+  const isNew = !fun.skins.includes(won);
+  // Saved before the reveal, so closing the page can't lose the prize.
+  fun.crateDay = dayKey();
+  if (isNew) fun.skins.push(won); else fun.xp += DUPLICATE_XP;
+  saveFun();
+
+  const btn = document.getElementById('crateBtn');
+  const names = Object.values(SKINS).filter(k => k.tier !== 'Starter').map(k => k.name);
+  btn.disabled = true;
+  let n = 0;
+  const reveal = () => {
+    if (isNew) { fun.skin = won; saveFun(); applySkin(); }
+    showDrop(won, isNew);
+    vaultBurst(tier);
+    renderFun();
+  };
+  if (calmMotion) return reveal();
+  const spin = setInterval(() => {
+    btn.textContent = '[ ' + names[n++ % names.length] + ' ]';
+    if (n > 12) { clearInterval(spin); reveal(); }
+  }, 110);
+});
+document.getElementById('skinList').addEventListener('click', e => {
+  const id = e.target.closest('.skin')?.dataset.skin;
+  if (!id || !fun.skins.includes(id)) return;
+  fun.skin = id;
+  saveFun();
+  applySkin();
+  renderFun();
+});
+
+// Compares prices now with your previous visit (at least 30 minutes ago), using
+// the amounts you hold today, so adding a coin never counts as a gain.
+const VISIT_GAP = 30 * 60 * 1000;
+function startVisit() {
+  if (fun.seen && Date.now() - fun.seen.ts > VISIT_GAP) { fun.base = fun.seen; saveFun(); }
+}
+function updateRecap() {
+  const held = new Map();
+  const add = (id, symbol, amount, price) => {
+    if (!id || !price || !amount) return;
+    const h = held.get(id) || { symbol, amount: 0, price };
+    h.amount += amount;
+    held.set(id, h);
+  };
+  groupHoldings().forEach(g => add(g.id, g.symbol, g.amount, prices[g.id]));
+  wallets.forEach(w => { const m = walletMeta(w); add(m.id, m.symbol, w.balance, prices[m.id]); });
+  rhTokens.forEach(t => add('rh:' + t.address.toLowerCase(), t.symbol, t.amount, t.price));
+  if (held.size === 0) return;
+
+  const box = document.getElementById('recapBox');
+  box.style.display = 'block';
+  const moves = [...held].filter(([id]) => fun.base?.prices[id]).map(([id, h]) => ({
+    symbol: h.symbol, usd: h.amount * (h.price - fun.base.prices[id]), pct: (h.price / fun.base.prices[id] - 1) * 100
+  }));
+  if (moves.length === 0) {
+    box.innerHTML = '<div class="box-title">Since your last visit</div><div class="box-text">Prices saved. Next time you visit, this shows what moved while you were away.</div>';
+  } else {
+    const sum = moves.reduce((a, m) => a + m.usd, 0);
+    const top = moves.reduce((a, m) => Math.abs(m.pct) > Math.abs(a.pct) ? m : a);
+    const mins = Math.round((Date.now() - fun.base.ts) / 60000);
+    const ago = mins < 90 ? `${mins} minutes` : mins < 2880 ? `${Math.round(mins / 60)} hours` : `${Math.round(mins / 1440)} days`;
+    const money = `${sum < 0 ? '−' : '+'}$${Math.abs(sum).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    box.innerHTML = `<div class="box-title">Since your last visit, ${ago} ago</div>
+      <div class="recap-big ${sum < 0 ? 'down-text' : 'up-text'}">${money}</div>
+      <div class="box-text">Biggest mover: ${escapeHtml(top.symbol)} <span class="${top.pct < 0 ? 'down-text' : 'up-text'}">${top.pct < 0 ? '−' : '+'}${Math.abs(top.pct).toFixed(2)}%</span></div>`;
+  }
+  fun.seen = { ts: Date.now(), prices: { ...(fun.seen?.prices || {}), ...Object.fromEntries([...held].map(([id, h]) => [id, h.price])) } };
+  saveFun();
+  renderFun(); // achievements may have just added XP
+}
+
+// --- Intro ------------------------------------------------------------------
+function playIntro() {
+  if (document.getElementById('boot')) return;
+  const boot = document.createElement('div');
+  boot.id = 'boot';
+  boot.innerHTML = '<div class="lines"></div><div class="logo glitch" data-text="DEGEN DECK">DEGEN DECK</div><div class="bar"></div><div class="skip">tap to skip</div>';
+  document.body.appendChild(boot);
+  const lines = ['> wake up, degen_', '> decrypting vault... ok', '> jacking into the chain... ok'];
+  const timers = lines.map((t, i) => setTimeout(() => {
+    const d = document.createElement('div');
+    d.textContent = t;
+    boot.firstChild.appendChild(d);
+  }, 120 + i * 330));
+  const close = () => { timers.forEach(clearTimeout); boot.classList.add('out'); setTimeout(() => boot.remove(), 360); };
+  timers.push(setTimeout(() => boot.classList.add('slam'), 1250), setTimeout(close, 2700));
+  boot.addEventListener('click', close);
+}
+document.getElementById('brand').addEventListener('click', playIntro);
+try {
+  if (!calmMotion && !sessionStorage.getItem('introSeen')) { sessionStorage.setItem('introSeen', '1'); playIntro(); }
+} catch (e) { /* storage blocked: skip the intro */ }
+
+async function initFun() {
+  try {
+    const saved = await window.storage.get(FUN_KEY, false);
+    if (saved) fun = { ...fun, ...JSON.parse(saved.value) };
+    if (!fun.skins.includes('mint')) fun.skins.push('mint'); // free skin added later
+    if (!SKINS[fun.skin]) fun.skin = 'matrix';
+  } catch (e) { /* start fresh */ }
+  applySkin();
+  startVisit();
+  checkIn();
+  renderFun();
+  sizeRain();
+  addEventListener('resize', sizeRain);
+  let frame = 0, lastFrame = 0;
+  const animate = now => { // about 30 frames a second; the browser pauses it in the background
+    requestAnimationFrame(animate);
+    if (now - lastFrame < 30) return;
+    lastFrame = now;
+    frame++;
+    if (SKINS[fun.skin].fx) drawScene();
+    else if (frame % 2) drawRain();
+  };
+  if (!calmMotion) requestAnimationFrame(animate);
+  // A phone app left open overnight still gets its new day.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    const away = fun.seen && Date.now() - fun.seen.ts > VISIT_GAP;
+    startVisit();
+    checkIn();
+    renderFun();
+    if (away) fetchPrices();
+  });
+}
+
 loadAchievementState().then(() => {
-  loadHoldings().then(() => {
+  loadHoldings().then(async () => {
+    await initFun();
+    try { setChartMode((await window.storage.get(CHART_MODE_KEY, false))?.value === 'added' ? 'added' : 'full'); } catch (e) { /* default view */ }
     if (holdings.length > 0 || wallets.length > 0) fetchPrices();
   });
 });
