@@ -671,6 +671,11 @@
   .panel { display: none; }
   .panel.active { display: block; }
 
+  #panel-wallet .form-row { flex-wrap: wrap; }
+  #panel-wallet .form-row select,
+  #panel-wallet .form-row input { flex: 1 1 100%; width: 100%; min-width: 0; }
+  #bscTokenRow .rank-detail { font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
+
   /* Wallet entries */
   .chain-badge {
     font-family: 'JetBrains Mono', monospace;
@@ -806,8 +811,15 @@
           <option value="eth">ETH</option>
           <option value="sol">SOL</option>
           <option value="rhc">Robinhood Chain (ETH)</option>
+          <option value="bsc">BNB Chain</option>
         </select>
         <input type="text" id="addressInput" placeholder="Paste public address" autocomplete="off" autocapitalize="off" autocorrect="off">
+      </div>
+      <div id="bscTokenRow" style="display:none;margin-top:8px;">
+        <div class="form-row">
+          <input type="text" id="bscTokenInput" placeholder="Token contract (optional)" autocomplete="off" autocapitalize="off" autocorrect="off">
+        </div>
+        <div class="rank-detail" style="margin-top:8px;">Leave the contract empty to track BNB itself. To track a token, paste its contract address from <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" style="color:var(--brass);">bscscan.com</a>. Add the same wallet again for each extra token.</div>
       </div>
       <button class="add-btn" id="addWalletBtn">+ Track this wallet</button>
       <div class="status" id="walletStatusMsg"></div>
@@ -1010,8 +1022,26 @@ const CHAIN_META = {
   btc: { symbol: 'BTC', id: 'bitcoin', label: 'BTC' },
   eth: { symbol: 'ETH', id: 'ethereum', label: 'ETH' },
   sol: { symbol: 'SOL', id: 'solana', label: 'SOL' },
-  rhc: { symbol: 'ETH', id: 'ethereum', label: 'RHC · ETH' }
+  rhc: { symbol: 'ETH', id: 'ethereum', label: 'RHC · ETH' },
+  bsc: { symbol: 'BNB', id: 'binancecoin', label: 'BNB' }
 };
+
+// Symbol / price id / label for a tracked wallet. A BNB Chain wallet can track
+// one token (w.token) instead of BNB. Tokens CoinGecko knows use its coin id,
+// so charts work; the rest use a "bsc:0x…" id priced through DEX Screener.
+function walletMeta(w) {
+  if (!w.token) return CHAIN_META[w.chain];
+  return {
+    symbol: w.token.symbol,
+    id: w.token.cgId || 'bsc:' + w.token.address.toLowerCase(),
+    label: 'BNB Chain · ' + w.token.symbol
+  };
+}
+
+// Token names come from the blockchain, where anyone can write anything.
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
 
 // Common symbol -> CoinGecko id map for fast/reliable lookups.
 const KNOWN_IDS = {
@@ -1222,7 +1252,7 @@ function recordQanxRank(rank) {
 function buildAchievementContext(total) {
   const symbols = new Set();
   groupHoldings().forEach(g => symbols.add(g.symbol.toUpperCase()));
-  wallets.forEach(w => symbols.add(CHAIN_META[w.chain].symbol));
+  wallets.forEach(w => symbols.add(walletMeta(w).symbol.toUpperCase()));
 
   if (total > peakTotal) {
     peakTotal = total;
@@ -1326,7 +1356,7 @@ function render() {
   });
 
   wallets.forEach((w, idx) => {
-    const meta = CHAIN_META[w.chain];
+    const meta = walletMeta(w);
     const price = prices[meta.id];
     const balance = w.balance;
     const value = (price && balance !== null && balance !== undefined) ? price * balance : null;
@@ -1337,7 +1367,7 @@ function render() {
 
     const priceStr = balance === null || balance === undefined
       ? (w.error || 'not fetched yet')
-      : (price ? '$' + price.toLocaleString('en-US', { maximumFractionDigits: price < 1 ? 6 : 2 }) + ' / coin' : 'no price yet');
+      : (price ? '$' + price.toLocaleString('en-US', price < 0.01 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: price < 1 ? 6 : 2 }) + ' / coin' : 'no price yet');
 
     const valueStr = value !== null
       ? '$' + value.toLocaleString('en-US', { maximumFractionDigits: 2 })
@@ -1349,7 +1379,7 @@ function render() {
 
     row.innerHTML = `
       <div class="entry-left">
-        <span class="chain-badge">${meta.label}</span>
+        <span class="chain-badge">${escapeHtml(meta.label)}</span>
         <div class="wallet-addr">${shortAddr}${balance !== null && balance !== undefined ? ' · ' + fmtAmount(balance) : ''}</div>
       </div>
       <div class="entry-right">
@@ -1435,7 +1465,7 @@ function renderChangeBadge(total) {
   });
 
   wallets.forEach(w => {
-    const meta = CHAIN_META[w.chain];
+    const meta = walletMeta(w);
     const price = prices[meta.id];
     const pct = pctById[meta.id];
     if (price && w.balance && pct !== null && pct !== undefined) {
@@ -1499,14 +1529,16 @@ async function renderPortfolioChart(timeframe) {
     if (h.id) positions.push({ id: h.id, amount: h.amount, addedAt: h.addedAt || 0 });
   });
   wallets.forEach(w => {
-    const meta = CHAIN_META[w.chain];
-    if (meta && w.balance) positions.push({ id: meta.id, amount: w.balance, addedAt: w.addedAt || 0 });
+    const meta = walletMeta(w);
+    if (meta && w.balance && !meta.id.startsWith('bsc:')) positions.push({ id: meta.id, amount: w.balance, addedAt: w.addedAt || 0 });
   });
 
   const ids = [...new Set(positions.map(p => p.id))];
   if (ids.length === 0) {
     portfolioChart.innerHTML = '';
-    portfolioChartStatus.textContent = 'Add a holding to see a chart.';
+    portfolioChartStatus.textContent = wallets.some(w => w.token && w.balance)
+      ? 'No price history available for this token.'
+      : 'Add a holding to see a chart.';
     return;
   }
 
@@ -1634,14 +1666,15 @@ async function resolveId(symbol) {
 
 async function fetchPrices() {
   const ids = new Set(holdings.map(h => h.id).filter(Boolean));
-  wallets.forEach(w => ids.add(CHAIN_META[w.chain].id));
-  const idList = [...ids];
-  if (idList.length === 0) return;
+  wallets.forEach(w => ids.add(walletMeta(w).id));
+  const idList = [...ids].filter(id => !id.startsWith('bsc:')); // CoinGecko ids
+  const dexIds = [...ids].filter(id => id.startsWith('bsc:'));
+  if (ids.size === 0) return;
 
   refreshBtn.disabled = true;
   refreshBtn.textContent = '↻ fetching…';
 
-  try {
+  if (idList.length > 0) try {
     // /coins/markets gives current price plus 24h/7d/30d/1y % change in one call.
     const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${idList.join(',')}&price_change_percentage=24h,7d,30d,1y`);
     const data = await res.json();
@@ -1657,12 +1690,20 @@ async function fetchPrices() {
     updatedAtEl.textContent = 'Could not fetch prices — check your connection';
   }
 
+  await Promise.all(dexIds.map(async (id) => {
+    const info = await fetchBscDexInfo(id.slice(4));
+    if (!info) return;
+    prices[id] = info.price;
+    changePercents['24h'][id] = info.change24h;
+    lastUpdated = new Date();
+  }));
+
   await fetchWalletBalances();
   render();
 
   // 6-month change isn't offered by the markets endpoint, and computing it needs a
   // separate historical-chart call per coin, so fetch it lazily and cache for an hour.
-  if (Date.now() - sixMonthFetchedAt > 60 * 60 * 1000) {
+  if (idList.length > 0 && Date.now() - sixMonthFetchedAt > 60 * 60 * 1000) {
     fetchSixMonthChange(idList).then(render);
   }
 
@@ -1687,6 +1728,68 @@ async function fetchSixMonthChange(idList) {
     }
   }));
 }
+
+// --- BNB Chain ------------------------------------------------------------
+// Read-only calls to public endpoints, tried in order. Throws if none answer.
+async function bscRpc(method, params) {
+  for (const url of BSC_RPC_URLS) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+      });
+      const json = await res.json();
+      if (json.result && json.result !== '0x') return json.result;
+    } catch (e) {
+      // try the next endpoint
+    }
+  }
+  throw new Error('BNB Chain did not answer');
+}
+
+async function fetchBscDexInfo(address) {
+  try {
+    const res = await fetch(`https://api.dexscreener.com/tokens/v1/bsc/${address}`);
+    if (!res.ok) return null;
+    // Only pairs where this token is the one being priced.
+    const pairs = (await res.json()).filter(p =>
+      p.priceUsd && p.baseToken?.address?.toLowerCase() === address.toLowerCase());
+    if (pairs.length === 0) return null;
+    const best = pairs.reduce((a, b) => (b.liquidity?.usd || 0) > (a.liquidity?.usd || 0) ? b : a);
+    return { symbol: best.baseToken.symbol, price: parseFloat(best.priceUsd), change24h: best.priceChange?.h24 ?? null };
+  } catch (e) {
+    return null;
+  }
+}
+
+// Looks up a token's decimals, symbol and price source. Throws if the contract
+// can't be read as a token on BNB Chain.
+async function lookupBscToken(address) {
+  const decimals = Number(BigInt(await bscRpc('eth_call', [{ to: address, data: '0x313ce567' }, 'latest'])));
+  if (!(decimals >= 0 && decimals <= 36)) throw new Error('not a token');
+
+  let symbol = null;
+  let cgId = null;
+  try {
+    const res = await fetch(`https://api.coingecko.com/api/v3/coins/binance-smart-chain/contract/${address.toLowerCase()}`);
+    if (res.ok) {
+      const coin = await res.json();
+      if (coin.id && coin.market_data?.current_price?.usd) {
+        cgId = coin.id;
+        symbol = coin.symbol;
+      }
+    }
+  } catch (e) {
+    // not listed or rate-limited: DEX Screener covers it
+  }
+  if (!cgId) symbol = (await fetchBscDexInfo(address))?.symbol;
+  return { address, decimals, cgId, symbol: (symbol || 'TOKEN').toUpperCase().slice(0, 16) };
+}
+
+chainSelect.addEventListener('change', () => {
+  document.getElementById('bscTokenRow').style.display = chainSelect.value === 'bsc' ? 'block' : 'none';
+});
 
 async function fetchWalletBalances() {
   await Promise.all(wallets.map(async (w) => {
@@ -1725,6 +1828,12 @@ async function fetchWalletBalances() {
         const weiHex = data.result;
         w.balance = weiHex ? parseInt(weiHex, 16) / 1e18 : null;
         w.error = !weiHex ? 'address not found' : null;
+      } else if (w.chain === 'bsc') {
+        const hex = w.token
+          ? await bscRpc('eth_call', [{ to: w.token.address, data: '0x70a08231' + w.address.slice(2).toLowerCase().padStart(64, '0') }, 'latest'])
+          : await bscRpc('eth_getBalance', [w.address, 'latest']);
+        w.balance = Number(BigInt(hex)) / 10 ** (w.token ? w.token.decimals : 18);
+        w.error = null;
       }
     } catch (e) {
       w.error = 'fetch failed — try again';
@@ -1812,7 +1921,18 @@ addWalletBtn.addEventListener('click', async () => {
     return;
   }
 
-  const alreadyTracked = wallets.some(w => w.chain === chain && w.address.toLowerCase() === address.toLowerCase());
+  const bscTokenInput = document.getElementById('bscTokenInput');
+  const contract = chain === 'bsc' ? bscTokenInput.value.trim() : '';
+  const isEvm = a => /^0x[a-fA-F0-9]{40}$/.test(a);
+  if (chain === 'bsc' && (!isEvm(address) || (contract && !isEvm(contract)))) {
+    walletStatusMsg.textContent = isEvm(address) ? 'That token contract address is not valid' : 'Paste a valid 0x… wallet address';
+    walletStatusMsg.className = 'status err';
+    return;
+  }
+
+  const alreadyTracked = wallets.some(w => w.chain === chain
+    && w.address.toLowerCase() === address.toLowerCase()
+    && (w.token?.address || '').toLowerCase() === contract.toLowerCase());
   if (alreadyTracked) {
     walletStatusMsg.textContent = 'Already tracking that address';
     walletStatusMsg.className = 'status err';
@@ -1822,15 +1942,29 @@ addWalletBtn.addEventListener('click', async () => {
   addWalletBtn.disabled = true;
   walletStatusMsg.textContent = 'Fetching balance…';
 
-  wallets.push({ chain, address, balance: null, error: null, addedAt: Date.now() });
+  const entry = { chain, address, balance: null, error: null, addedAt: Date.now() };
+  if (contract) {
+    walletStatusMsg.textContent = 'Looking up token…';
+    try {
+      entry.token = await lookupBscToken(contract);
+    } catch (e) {
+      walletStatusMsg.textContent = "Couldn't read that token on BNB Chain — check the contract address, or try again";
+      walletStatusMsg.className = 'status err';
+      addWalletBtn.disabled = false;
+      return;
+    }
+  }
+
+  wallets.push(entry);
   await saveWallets();
   addressInput.value = '';
+  bscTokenInput.value = '';
   render();
 
   await fetchPrices();
 
-  walletStatusMsg.textContent = 'Wallet added';
-  walletStatusMsg.className = 'status ok';
+  walletStatusMsg.textContent = entry.error ? 'Wallet added, but: ' + entry.error : 'Wallet added';
+  walletStatusMsg.className = entry.error ? 'status err' : 'status ok';
   addWalletBtn.disabled = false;
 });
 
