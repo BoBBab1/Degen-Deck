@@ -685,6 +685,13 @@
   .entry-price { font-size: 12px; color: #9CADC8; margin-top: 3px; }
   .entry .wallet-addr { color: #9CADC8; }
 
+  #qanxTotalBox .rank-number { font: 700 46px/1.1 'Orbitron', sans-serif; color: var(--brass-deep); margin-bottom: 4px; }
+  #qanxTotalBox .recap-big { font-size: 18px; margin-top: 14px; }
+  #view-qanx { padding-top: 20px; }
+  #view-qanx > .collection > summary { font: 13px 'JetBrains Mono', monospace; }
+  .manual-qanx { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink-soft); }
+  .manual-qanx input { width: auto; flex: none; }
+  #view-qanx details .add-form { margin-top: 14px; }
   .token-card { flex-wrap: wrap; }
   .token-card .entry-left { flex: 1 1 0; }
   .sources { flex: 1 1 100%; border-top: 1px solid var(--rule); padding-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
@@ -1030,28 +1037,11 @@
   </div>
 
   <div class="view" id="view-qanx">
-    <div class="section-label"><span>Your QANX Rank</span></div>
+    <div class="section-label"><span>Your combined QANX rank</span></div>
+    <div class="panel-box" id="qanxTotalBox" style="margin-top:12px;"><div class="box-text">Loading…</div></div>
+    <button class="refresh-btn" id="qanxTotalBtn">↻ refresh rank</button>
 
-    <div class="add-form" style="margin-top:12px;">
-      <div class="add-form-title">Ethereum address <span class="rank-badge exact">EXACT</span></div>
-      <div class="form-row">
-        <input type="text" id="qanxEthInput" placeholder="Paste ETH address" autocomplete="off" autocapitalize="off" autocorrect="off">
-      </div>
-      <button class="add-btn" id="qanxEthBtn">Check ETH rank</button>
-      <div class="status" id="qanxEthStatus"></div>
-      <div id="qanxEthResult"></div>
-    </div>
-
-    <div class="add-form" style="margin-top:14px;">
-      <div class="add-form-title">BSC address <span class="rank-badge approx">APPROX</span></div>
-      <div class="form-row">
-        <input type="text" id="qanxBscInput" placeholder="Paste BSC address" autocomplete="off" autocapitalize="off" autocorrect="off">
-      </div>
-      <button class="add-btn" id="qanxBscBtn">Check BSC rank</button>
-      <div class="status" id="qanxBscStatus"></div>
-      <div id="qanxBscResult"></div>
-    </div>
-
+    <details class="collection" id="qanxTopDetails"><summary>Top 20 holders on Ethereum</summary>
     <div class="news-header" style="margin-top:32px;">
       <div class="section-label"><span>Top Holders · Ethereum <span class="rank-badge exact">EXACT</span></span></div>
       <button class="refresh-btn" id="qanxTopRefreshBtn">↻ refresh</button>
@@ -1059,10 +1049,13 @@
     <div class="updated" id="qanxTopUpdatedAt">Not fetched yet</div>
     <div id="qanxTopList"></div>
     <div class="empty" id="qanxTopEmpty" style="display:none;">No holder data loaded yet. Tap refresh.</div>
+    </details>
 
-    <div class="footer-note" style="margin-top:20px;">
-      <strong>Exact vs. approximate —</strong> the Ethereum rank comes from a free public block explorer that lists QANX holders sorted by balance, so your position is read directly off that list (accurate within its top 1,000). BSC has no equivalent free public holder-list API — full rank data there is a paid feature on BscScan — so your BSC rank is estimated using a Zipf's-law-style guess: it compares your balance to the largest known holder and assumes the drop-off between holders is steep, the way real token distributions usually are. Treat the BSC number as a rough order-of-magnitude, not a verified position.
+    <details class="collection"><summary>How the rank works</summary>
+    <div class="box-text">
+      Your QANX is added up across every 0x wallet you track, on both Ethereum and BNB Chain. Ethereum holders ahead of you are counted from a real list of the top 1,000 and estimated below that. BNB Chain has no free holder list, so the app assumes its holders are spread the same way as Ethereum's, scaled to its holder count. The burn address and the token's own contract are left out. Someone holding on both chains counts twice, so treat the result as approximate.
     </div>
+    </details>
   </div>
 
 </div>
@@ -1102,7 +1095,6 @@ const WALLET_KEY = 'ledger:wallets';
 const ACHV_KEY = 'ledger:achievements';
 const PEAK_KEY = 'ledger:peakTotal';
 const QANX_RANK_KEY = 'ledger:qanxBestRank';
-const QANX_WALLETS_KEY = 'ledger:qanxWallets';
 const RH_TOKENS_KEY = 'ledger:rhTokens';
 let holdings = [];
 let wallets = [];
@@ -1149,14 +1141,6 @@ const trendingUpdatedAt = document.getElementById('trendingUpdatedAt');
 const gainersList = document.getElementById('gainersList');
 const losersList = document.getElementById('losersList');
 const trendingEmpty = document.getElementById('trendingEmpty');
-const qanxEthInput = document.getElementById('qanxEthInput');
-const qanxEthBtn = document.getElementById('qanxEthBtn');
-const qanxEthStatus = document.getElementById('qanxEthStatus');
-const qanxEthResult = document.getElementById('qanxEthResult');
-const qanxBscInput = document.getElementById('qanxBscInput');
-const qanxBscBtn = document.getElementById('qanxBscBtn');
-const qanxBscStatus = document.getElementById('qanxBscStatus');
-const qanxBscResult = document.getElementById('qanxBscResult');
 const qanxTopRefreshBtn = document.getElementById('qanxTopRefreshBtn');
 const qanxTopUpdatedAt = document.getElementById('qanxTopUpdatedAt');
 const qanxTopList = document.getElementById('qanxTopList');
@@ -1339,15 +1323,15 @@ const ACHIEVEMENTS = [
     check: ctx => ctx.peak >= 25000000 },
 
   // QANX holder-rank tiers, best rank ever seen across ETH or BSC.
-  { id: 'qanx-1000',     emoji: '🥉', title: 'QANX Top 1000',      desc: 'Rank in the top 1000 QANX holders on ETH or BSC.',
+  { id: 'qanx-1000',     emoji: '🥉', title: 'QANX Top 1000',      desc: 'Rank in the top 1000 QANX holders, all your wallets combined.',
     check: ctx => ctx.qanxRank <= 1000 },
-  { id: 'qanx-300',      emoji: '🥈', title: 'QANX Top 300',       desc: 'Rank in the top 300 QANX holders on ETH or BSC.',
+  { id: 'qanx-300',      emoji: '🥈', title: 'QANX Top 300',       desc: 'Rank in the top 300 QANX holders, all your wallets combined.',
     check: ctx => ctx.qanxRank <= 300 },
-  { id: 'qanx-200',      emoji: '🥇', title: 'QANX Top 200',       desc: 'Rank in the top 200 QANX holders on ETH or BSC.',
+  { id: 'qanx-200',      emoji: '🥇', title: 'QANX Top 200',       desc: 'Rank in the top 200 QANX holders, all your wallets combined.',
     check: ctx => ctx.qanxRank <= 200 },
-  { id: 'qanx-100',      emoji: '🏅', title: 'QANX Top 100',       desc: 'Rank in the top 100 QANX holders on ETH or BSC.',
+  { id: 'qanx-100',      emoji: '🏅', title: 'QANX Top 100',       desc: 'Rank in the top 100 QANX holders, all your wallets combined.',
     check: ctx => ctx.qanxRank <= 100 },
-  { id: 'qanx-50',       emoji: '🎖️', title: 'QANX Top 50',        desc: 'Rank in the top 50 QANX holders on ETH or BSC.',
+  { id: 'qanx-50',       emoji: '🎖️', title: 'QANX Top 50',        desc: 'Rank in the top 50 QANX holders, all your wallets combined.',
     check: ctx => ctx.qanxRank <= 50 },
 ];
 
@@ -1529,7 +1513,9 @@ function render() {
        <button class="del-btn" data-symbol="${escapeHtml(src.symbol)}" title="Remove manual entry">×</button>`
     : `<button class="del-btn" data-widx="${src.widx}" title="Stop tracking">×</button>`;
 
-  cards.forEach(c => {
+  // Highest dollar value first; anything without a price goes last.
+  const cardValue = c => prices[c.id] ? prices[c.id] * c.sources.reduce((sum, src) => sum + (src.balance || 0), 0) : -1;
+  [...cards.values()].sort((a, b) => cardValue(b) - cardValue(a)).forEach(c => {
     const price = prices[c.id];
     const loaded = c.sources.filter(src => src.balance !== null);
     const amount = loaded.reduce((sum, src) => sum + src.balance, 0);
@@ -2298,7 +2284,7 @@ viewTabs.addEventListener('click', (e) => {
     if (rhNewsList.children.length === 0) fetchRobinhoodNews();
     if (gainersList.children.length === 0 && losersList.children.length === 0) fetchTrendingTokens();
   }
-  if (target === 'qanx' && qanxTopList.children.length === 0) fetchQanxTopHolders();
+  if (target === 'qanx') updateCombinedQanxRank();
 });
 
 function stripHtml(str) {
@@ -2621,7 +2607,8 @@ function renderRhTokens() {
   rhTokenList.innerHTML = '';
   rhTokenEmpty.style.display = rhTokens.length === 0 ? 'block' : 'none';
 
-  rhTokens.forEach((t, idx) => {
+  const rhValue = t => t.price ? t.price * t.amount : -1;
+  rhTokens.map((t, idx) => [t, idx]).sort((a, b) => rhValue(b[0]) - rhValue(a[0])).forEach(([t, idx]) => {
     const value = t.price ? t.price * t.amount : null;
     const row = document.createElement('div');
     row.className = 'entry';
@@ -2664,11 +2651,23 @@ const QANX_DECIMALS = 18;
 const ETH_RPC_URLS = ['https://ethereum.publicnode.com', 'https://eth.llamarpc.com'];
 const BSC_RPC_URLS = ['https://bsc.publicnode.com', 'https://bsc-dataseed.binance.org'];
 
-// Reference points for the BSC approximation, sourced from public explorer
-// snapshots. These drift over time — that's exactly why the BSC number is
-// labeled approximate rather than exact.
-const BSC_QANX_APPROX_HOLDERS = 18897;
-const BSC_QANX_APPROX_MAX_HOLDER_BALANCE = 1100000000; // largest known holder (treasury-scale wallet)
+// Holder counts. Ethereum's is read live and this is only the fallback. BNB
+// Chain has no free live source: BscScan showed 10,760 on 23 July 2026, and it
+// stayed between 10,588 and 10,760 that year. Update it here now and then.
+const ETH_QANX_HOLDERS_FALLBACK = 7318;
+const BSC_QANX_HOLDERS = 10760;
+const QANX_NOT_HOLDERS = ['0x000000000000000000000000000000000000dead', '0x0000000000000000000000000000000000000000', QANX_CONTRACT.toLowerCase()];
+let ethQanxHolders = ETH_QANX_HOLDERS_FALLBACK;
+
+async function fetchEthHolderCount() {
+  try {
+    const res = await fetch(`https://eth.blockscout.com/api/v2/tokens/${QANX_CONTRACT}`);
+    const count = parseInt((await res.json()).holders_count);
+    if (count > 0) ethQanxHolders = count;
+  } catch (e) {
+    // keep the fallback
+  }
+}
 
 async function fetchErc20Balance(rpcUrls, address) {
   const data = '0x70a08231' + address.slice(2).toLowerCase().padStart(64, '0');
@@ -2713,112 +2712,90 @@ async function fetchEthTopHolders(limit = 1000) {
   return holders;
 }
 
-// Zipf's law-style estimate: in real token holder distributions, balance
-// roughly follows balance(rank) ≈ maxBalance / rank — a small number of
-// wallets hold most of the supply, and it falls off sharply from there. That
-// means rank ≈ maxBalance / balance. (The previous version interpolated
-// linearly across log10(balance), which badly overstated rank for anyone
-// without a near-whale-sized balance — a modest holder isn't 300th place out
-// of ~19,000, it's much further down, since the distribution is so
-// front-loaded.) This is still a heuristic, not a measured distribution, so
-// treat the result as order-of-magnitude only.
-function estimateBscRank(balanceTokens) {
-  if (!balanceTokens || balanceTokens <= 0) return BSC_QANX_APPROX_HOLDERS;
-  const rank = BSC_QANX_APPROX_MAX_HOLDER_BALANCE / balanceTokens;
-  return Math.max(1, Math.min(BSC_QANX_APPROX_HOLDERS, Math.round(rank)));
+// How many Ethereum holders own more than `amount`. Counted from the real list
+// where it reaches. Below that, the remaining holders are spread evenly on a log
+// scale between the last listed balance and one token.
+function ethHoldersAbove(amount, ignore = []) {
+  const skip = new Set([...QANX_NOT_HOLDERS, ...ignore.map(a => a.toLowerCase())]);
+  const list = ethHoldersCache.filter(h => !skip.has(h.address.toLowerCase())).map(h => Number(BigInt(h.value)) / 10 ** QANX_DECIMALS);
+  if (list.length === 0) return null;
+  const last = list[list.length - 1];
+  if (amount >= last || last <= 1 || list.length >= ethQanxHolders) return { count: list.filter(v => v > amount).length, exact: true };
+  const depth = Math.min(1, Math.log(last / Math.max(amount, 1)) / Math.log(last));
+  return { count: Math.round(list.length + (ethQanxHolders - list.length) * depth), exact: false };
+}
+// An estimate shouldn't look more precise than it is.
+function roundRank(n) {
+  const step = n > 1000 ? 50 : n > 200 ? 10 : 1;
+  return Math.max(1, Math.round(n / step) * step);
 }
 
-async function checkEthRank() {
-  const address = qanxEthInput.value.trim();
-  qanxEthStatus.textContent = '';
-  qanxEthStatus.className = 'status';
-  if (!address) {
-    qanxEthStatus.textContent = 'Paste an Ethereum address';
-    qanxEthStatus.className = 'status err';
-    return;
-  }
+let includeManualQanx = false;
+let qanxRankRun = 0;
+async function updateCombinedQanxRank() {
+  const run = ++qanxRankRun;
+  const box = document.getElementById('qanxTotalBox');
+  const btn = document.getElementById('qanxTotalBtn');
+  const say = text => { box.innerHTML = `<div class="box-text">${text}</div>`; };
 
-  qanxEthBtn.disabled = true;
-  qanxEthBtn.textContent = 'Checking…';
-  qanxEthResult.innerHTML = '';
+  const isEvm = a => /^0x[a-fA-F0-9]{40}$/.test(a || '');
+  // The same 0x address can hold QANX on both chains, so check each on both.
+  const addresses = [...new Map(wallets.map(w => w.address).filter(isEvm).map(a => [a.toLowerCase(), a])).values()];
+  const manual = holdings.filter(h => h.symbol.toUpperCase() === 'QANX').reduce((sum, h) => sum + h.amount, 0);
+  if (addresses.length === 0 && !(manual > 0)) return say('Track an Ethereum or BNB Chain wallet on the Portfolio tab and your combined rank shows up here.');
 
-  const [holders, balanceRaw] = await Promise.all([
-    ethHoldersCache.length > 0 ? Promise.resolve(ethHoldersCache) : fetchEthTopHolders(1000),
-    fetchErc20Balance(ETH_RPC_URLS, address)
+  btn.disabled = true;
+  if (!box.querySelector('.rank-number')) say('Adding up your QANX…');
+  const reads = addresses.flatMap(a => [[a, 'Ethereum', ETH_RPC_URLS], [a, 'BNB Chain', BSC_RPC_URLS]]);
+  const [balances] = await Promise.all([
+    Promise.all(reads.map(([a, , urls]) => fetchErc20Balance(urls, a))),
+    fetchEthHolderCount(),
+    ethHoldersCache.length ? null : fetchEthTopHolders(1000)
   ]);
+  if (run !== qanxRankRun) return;
+  btn.disabled = false;
 
-  qanxEthBtn.disabled = false;
-  qanxEthBtn.textContent = 'Check ETH rank';
+  const parts = reads.map(([a, chain], i) => ({ name: a.slice(0, 6) + '…' + a.slice(-4), chain, amount: balances[i] === null ? null : Number(balances[i]) / 10 ** QANX_DECIMALS }));
+  const failed = parts.filter(p => p.amount === null);
+  const useManual = manual > 0 && (includeManualQanx || addresses.length === 0);
+  const total = parts.reduce((sum, p) => sum + (p.amount || 0), 0) + (useManual ? manual : 0);
+  const qty = n => n.toLocaleString('en-US', { maximumFractionDigits: n < 100 ? 2 : 0 });
 
-  const balance = balanceRaw !== null ? Number(balanceRaw) / (10 ** QANX_DECIMALS) : null;
-  const idx = holders.findIndex(h => h.address.toLowerCase() === address.toLowerCase());
+  const rows = parts.filter(p => p.amount > 0).sort((a, b) => b.amount - a.amount).map(p => `<div class="source-row"><span class="source-name">${p.name} · ${p.chain}</span><span>${qty(p.amount)}</span></div>`).join('')
+    + (useManual ? `<div class="source-row"><span class="source-name">Manual entry</span><span>${qty(manual)}</span></div>` : '');
+  const extras = (failed.length ? `<div class="box-text down-text">Couldn't read ${failed.map(p => p.name + ' on ' + p.chain).join(', ')}. Your real total may be higher, so tap refresh.</div>` : '')
+    + (manual > 0 && addresses.length > 0 ? `<label class="manual-qanx"><input type="checkbox" id="manualQanx"${includeManualQanx ? ' checked' : ''}> Add my manual entry (${qty(manual)} QANX)</label>` : '');
+  const wireManual = () => document.getElementById('manualQanx')?.addEventListener('change', e => { includeManualQanx = e.target.checked; updateCombinedQanxRank(); });
 
-  if (idx === -1) {
-    qanxEthResult.innerHTML = `
-      <div class="rank-result">
-        <div class="rank-detail">Not found in the top ${holders.length.toLocaleString()} holders (exact rank beyond that isn't available for free).</div>
-        ${balance !== null ? `<div class="rank-detail">Balance: ${balance.toLocaleString('en-US', { maximumFractionDigits: 2 })} QANX</div>` : ''}
-      </div>
-    `;
-    saveQanxWallet('eth', address);
-    return;
+  const eth = ethHoldersAbove(total, addresses);
+  if (!(total > 0) || !eth) {
+    say(total > 0 ? `You hold ${qty(total)} QANX in total. The holder list didn't load, so there's no rank yet. Tap refresh.`
+      : failed.length ? '' : 'None of your tracked wallets hold QANX on Ethereum or BNB Chain.');
+    box.insertAdjacentHTML('beforeend', extras);
+    return wireManual();
   }
-
-  const rank = idx + 1;
-  qanxEthResult.innerHTML = `
-    <div class="rank-result">
-      <div class="rank-number">#${rank.toLocaleString()}</div>
-      <div class="rank-detail">of ${holders.length.toLocaleString()}+ tracked holders · ${balance !== null ? balance.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' QANX' : ''}</div>
-    </div>
-  `;
-  saveQanxWallet('eth', address);
-  recordQanxRank(rank);
+  const bsc = Math.round(eth.count * BSC_QANX_HOLDERS / ethQanxHolders);
+  const everyone = ethQanxHolders + BSC_QANX_HOLDERS;
+  const rank = Math.min(everyone, roundRank(1 + eth.count + bsc));
+  const top = rank / everyone * 100;
+  box.innerHTML = `
+    <div class="rank-number">~#${rank.toLocaleString()}</div>
+    <div class="box-text">of about ${everyone.toLocaleString()} holders on both chains · top ${top < 1 ? top.toFixed(1) : Math.ceil(top)}%</div>
+    <div class="recap-big">${qty(total)} QANX</div>
+    <div class="box-text">Holders ahead of you: ${eth.exact ? eth.count.toLocaleString() + ' on Ethereum (counted)' : '~' + eth.count.toLocaleString() + ' on Ethereum (estimated)'}, ~${bsc.toLocaleString()} on BNB Chain (estimated).</div>
+    ${extras}
+    <details class="collection"><summary>Where your QANX is</summary>${rows}</details>`;
+  wireManual();
+  if (failed.length === 0) recordQanxRank(rank);
 }
-
-async function checkBscRank() {
-  const address = qanxBscInput.value.trim();
-  qanxBscStatus.textContent = '';
-  qanxBscStatus.className = 'status';
-  if (!address) {
-    qanxBscStatus.textContent = 'Paste a BSC address';
-    qanxBscStatus.className = 'status err';
-    return;
-  }
-
-  qanxBscBtn.disabled = true;
-  qanxBscBtn.textContent = 'Checking…';
-  qanxBscResult.innerHTML = '';
-
-  const balanceRaw = await fetchErc20Balance(BSC_RPC_URLS, address);
-
-  qanxBscBtn.disabled = false;
-  qanxBscBtn.textContent = 'Check BSC rank';
-
-  if (balanceRaw === null) {
-    qanxBscStatus.textContent = 'Could not read balance — try again';
-    qanxBscStatus.className = 'status err';
-    return;
-  }
-
-  const balance = Number(balanceRaw) / (10 ** QANX_DECIMALS);
-  const rank = estimateBscRank(balance);
-
-  qanxBscResult.innerHTML = `
-    <div class="rank-result">
-      <div class="rank-number">~#${rank.toLocaleString()}</div>
-      <div class="rank-detail">estimated of ~${BSC_QANX_APPROX_HOLDERS.toLocaleString()} holders · ${balance.toLocaleString('en-US', { maximumFractionDigits: 2 })} QANX</div>
-    </div>
-  `;
-  saveQanxWallet('bsc', address);
-  recordQanxRank(rank);
-}
+document.getElementById('qanxTotalBtn').addEventListener('click', updateCombinedQanxRank);
 
 async function fetchQanxTopHolders() {
   qanxTopRefreshBtn.disabled = true;
   qanxTopRefreshBtn.textContent = '↻ fetching…';
   qanxTopUpdatedAt.textContent = 'Fetching holder list…';
 
-  const holders = await fetchEthTopHolders(1000);
+  const holders = ethHoldersCache.length ? ethHoldersCache : await fetchEthTopHolders(1000);
 
   qanxTopRefreshBtn.disabled = false;
   qanxTopRefreshBtn.textContent = '↻ refresh';
@@ -2852,32 +2829,10 @@ async function fetchQanxTopHolders() {
   });
 }
 
-async function saveQanxWallet(chain, address) {
-  try {
-    const r = await window.storage.get(QANX_WALLETS_KEY, false).catch(() => null);
-    const current = r ? JSON.parse(r.value) : {};
-    current[chain] = address;
-    await window.storage.set(QANX_WALLETS_KEY, JSON.stringify(current), false);
-  } catch (e) {
-    console.error('Save failed', e);
-  }
-}
-
-async function loadQanxWallets() {
-  try {
-    const r = await window.storage.get(QANX_WALLETS_KEY, false);
-    const saved = r ? JSON.parse(r.value) : {};
-    if (saved.eth) qanxEthInput.value = saved.eth;
-    if (saved.bsc) qanxBscInput.value = saved.bsc;
-  } catch (e) {
-    // no saved addresses yet
-  }
-}
-
-qanxEthBtn.addEventListener('click', checkEthRank);
-qanxBscBtn.addEventListener('click', checkBscRank);
-qanxTopRefreshBtn.addEventListener('click', fetchQanxTopHolders);
-loadQanxWallets();
+qanxTopRefreshBtn.addEventListener('click', () => { ethHoldersCache = []; fetchQanxTopHolders(); });
+document.getElementById('qanxTopDetails').addEventListener('toggle', e => {
+  if (e.target.open && qanxTopList.children.length === 0) fetchQanxTopHolders();
+});
 
 // --- Matrix rain ---------------------------------------------------------
 // Some columns spell out the tickers you hold. Pauses when the tab is hidden.
