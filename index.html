@@ -671,6 +671,23 @@
   .panel { display: none; }
   .panel.active { display: block; }
 
+  /* Token rows: raised cards so holdings stand out from the page */
+  .entry {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--brass);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .entry-left { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .entry-symbol { font-size: 18px; color: var(--brass-deep); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
+  .entry-amount { font-size: 13px; color: var(--ink); max-width: 100%; }
+  .entry-value { font-size: 18px; font-weight: 700; }
+  .entry-price { font-size: 12px; color: #8FA3B2; margin-top: 3px; }
+  .entry .wallet-addr { color: #8FA3B2; }
+
   #panel-wallet .form-row { flex-wrap: wrap; }
   #panel-wallet .form-row select,
   #panel-wallet .form-row input { flex: 1 1 100%; width: 100%; min-width: 0; }
@@ -819,7 +836,7 @@
         <div class="form-row">
           <input type="text" id="bscTokenInput" placeholder="Token contract (optional)" autocomplete="off" autocapitalize="off" autocorrect="off">
         </div>
-        <div class="rank-detail" style="margin-top:8px;">Leave the contract empty to track BNB itself. To track a token, paste its contract address from <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" style="color:var(--brass);">bscscan.com</a>. Add the same wallet again for each extra token.</div>
+        <div class="rank-detail" style="margin-top:8px;">Leave the contract empty to track BNB. QANX shows up on its own if the wallet holds any. For other tokens, paste its contract address from <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" style="color:var(--brass);">bscscan.com</a>. Add the same wallet again for each extra token.</div>
       </div>
       <button class="add-btn" id="addWalletBtn">+ Track this wallet</button>
       <div class="status" id="walletStatusMsg"></div>
@@ -1025,6 +1042,8 @@ const CHAIN_META = {
   rhc: { symbol: 'ETH', id: 'ethereum', label: 'RHC · ETH' },
   bsc: { symbol: 'BNB', id: 'binancecoin', label: 'BNB' }
 };
+
+const CHAIN_NAMES = { btc: 'Bitcoin', eth: 'Ethereum', sol: 'Solana', rhc: 'Robinhood', bsc: 'BNB Chain' };
 
 // Symbol / price id / label for a tracked wallet. A BNB Chain wallet can track
 // one token (w.token) instead of BNB. Tokens CoinGecko knows use its coin id,
@@ -1379,8 +1398,9 @@ function render() {
 
     row.innerHTML = `
       <div class="entry-left">
-        <span class="chain-badge">${escapeHtml(meta.label)}</span>
-        <div class="wallet-addr">${shortAddr}${balance !== null && balance !== undefined ? ' · ' + fmtAmount(balance) : ''}</div>
+        <div class="entry-symbol">${escapeHtml(meta.symbol)}<span class="chain-badge">${CHAIN_NAMES[w.chain]}</span></div>
+        ${balance !== null && balance !== undefined ? `<div class="entry-amount">${fmtAmount(+balance.toPrecision(8))}</div>` : ''}
+        <div class="wallet-addr">${shortAddr}</div>
       </div>
       <div class="entry-right">
         <div>
@@ -1664,7 +1684,27 @@ async function resolveId(symbol) {
   return null;
 }
 
+// BNB Chain wallets get a QANX row on their own when they hold any, so there's
+// no contract to paste. Once found it's never re-added, so deleting it sticks.
+async function detectQanx() {
+  const has = w => wallets.some(o => o.token?.address.toLowerCase() === QANX_CONTRACT.toLowerCase()
+    && o.address.toLowerCase() === w.address.toLowerCase());
+  await Promise.all(wallets.filter(w => w.chain === 'bsc' && !w.token && !w.qanxFound).map(async (w) => {
+    if (!has(w)) {
+      const raw = await fetchErc20Balance(BSC_RPC_URLS, w.address);
+      if (!raw) return; // none held, or no answer: look again next refresh
+      let token;
+      try { token = await lookupBscToken(QANX_CONTRACT); } catch (e) { return; }
+      if (has(w) || !wallets.includes(w)) return;
+      if (token.symbol === 'TOKEN') token.symbol = 'QANX';
+      wallets.push({ chain: 'bsc', address: w.address, token, balance: Number(raw) / 10 ** token.decimals, error: null, addedAt: w.addedAt });
+    }
+    w.qanxFound = true;
+  }));
+}
+
 async function fetchPrices() {
+  await detectQanx();
   const ids = new Set(holdings.map(h => h.id).filter(Boolean));
   wallets.forEach(w => ids.add(walletMeta(w).id));
   const idList = [...ids].filter(id => !id.startsWith('bsc:')); // CoinGecko ids
