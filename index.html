@@ -690,6 +690,7 @@
   #view-qanx { padding-top: 20px; }
   #view-qanx > .collection > summary { font: 13px 'JetBrains Mono', monospace; }
   #view-portfolio > .collection > summary { font: 12px 'JetBrains Mono', monospace; }
+  .total-eur { font: 14px 'JetBrains Mono', monospace; color: var(--ink-soft); margin-top: 6px; min-height: 18px; }
   .manual-qanx { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink-soft); }
   .manual-qanx input { width: auto; flex: none; }
   #view-qanx details .add-form { margin-top: 14px; }
@@ -879,6 +880,7 @@
   <div class="total-block">
     <div class="total-label">Total Holdings</div>
     <div class="total-value" id="totalValue">$0<span class="cents">.00</span></div>
+    <div class="total-eur" id="totalEur"></div>
     <div class="updated" id="updatedAt">No prices fetched yet</div>
     <div class="change-row">
       <span class="change-badge pending" id="changeBadge">—</span>
@@ -1447,6 +1449,41 @@ function showAchievementToast(a) {
 
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Euro value: the European Central Bank's daily rate, with the EURC stablecoin
+// price as backup. The last rate is remembered for when neither answers.
+const EUR_KEY = 'ledger:eurRate';
+let eurRate = null; // { perUsd, at }
+let eurLoading = null;
+function showEuro(total) {
+  document.getElementById('totalEur').textContent = eurRate
+    ? '≈ €' + (total * eurRate.perUsd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+  if (!eurLoading && (!eurRate || Date.now() - eurRate.at > 6 * 60 * 60 * 1000)) eurLoading = loadEuroRate();
+}
+async function loadEuroRate() {
+  if (!eurRate) {
+    try { eurRate = JSON.parse((await window.storage.get(EUR_KEY, false))?.value || 'null'); } catch (e) { /* none saved */ }
+  }
+  if (!eurRate || Date.now() - eurRate.at > 6 * 60 * 60 * 1000) {
+    const sources = [
+      ['https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR', d => d.rates.EUR],
+      ['https://coins.llama.fi/prices/current/coingecko:euro-coin', d => 1 / d.coins['coingecko:euro-coin'].price]
+    ];
+    for (const [url, read] of sources) {
+      try {
+        const perUsd = read(await (await fetch(url)).json());
+        if (!(perUsd > 0.3 && perUsd < 3)) continue; // not a believable rate
+        eurRate = { perUsd, at: Date.now() };
+        window.storage.set(EUR_KEY, JSON.stringify(eurRate), false).catch(() => {});
+        break;
+      } catch (e) {
+        // try the next source
+      }
+    }
+  }
+  if (eurRate) showEuro(currentTotal);
+  setTimeout(() => { eurLoading = null; }, 60000); // at most one attempt a minute
+}
+
 // Digits scramble briefly before locking onto a new total.
 let currentTotal = 0;
 let shownTotal = '$0.00';
@@ -1564,6 +1601,7 @@ function render() {
 
   const t = fmtUSD(total);
   showTotal(t.whole, t.cents);
+  showEuro(total);
 
   currentTotal = total;
   renderChangeBadge(total);
