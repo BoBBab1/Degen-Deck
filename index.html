@@ -691,6 +691,20 @@
   #view-qanx > .collection > summary { font: 13px 'JetBrains Mono', monospace; }
   #view-portfolio > .collection > summary { font: 12px 'JetBrains Mono', monospace; }
   .total-eur { font: 14px 'JetBrains Mono', monospace; color: var(--ink-soft); margin-top: 6px; min-height: 18px; }
+  .total-top { display: flex; justify-content: space-between; align-items: center; }
+  .hide-btn { background: none; border: 1px solid var(--rule); border-radius: 9px; color: var(--ink-soft); font: 11px 'JetBrains Mono', monospace; padding: 8px 10px; cursor: pointer; }
+  .hide-fiat .total-value, .hide-fiat .total-eur, .hide-fiat .entry-value, .hide-fiat #recapBox .recap-big { font-size: 0; }
+  .hide-fiat .total-value .cents { display: none; }
+  .hide-fiat .total-value::after { content: '••••••'; font-size: 34px; }
+  .hide-fiat .total-eur:not(:empty)::after { content: '≈ €••••'; font-size: 14px; }
+  .hide-fiat .entry-value::after { content: '••••'; font-size: 18px; }
+  .hide-fiat #recapBox .recap-big::after { content: '••••'; font-size: 22px; }
+  .hide-fiat .achv-card.money { display: none; }
+  .hide-fiat .entry-amount, .hide-fiat .source-amount, .hide-fiat .held { font-size: 0; }
+  .hide-fiat .addr { font-size: 0; }
+  .hide-fiat .addr::after { content: 'wallet hidden'; font-size: 12px; }
+  .hide-fiat .entry-amount::after, .hide-fiat .source-amount::after, .hide-fiat .held::after { content: '••••'; font-size: 13px; }
+  .rank-chart { margin-top: 12px; background: var(--paper); }
   .manual-qanx { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink-soft); }
   .manual-qanx input { width: auto; flex: none; }
   #view-qanx details .add-form { margin-top: 14px; }
@@ -878,7 +892,7 @@
   </div>
 
   <div class="total-block">
-    <div class="total-label">Total Holdings</div>
+    <div class="total-top"><div class="total-label">Total Holdings</div><button class="hide-btn" id="hideFiatBtn" aria-pressed="false">hide values</button></div>
     <div class="total-value" id="totalValue">$0<span class="cents">.00</span></div>
     <div class="total-eur" id="totalEur"></div>
     <div class="updated" id="updatedAt">No prices fetched yet</div>
@@ -993,7 +1007,7 @@
   </div>
 
   <div class="footer-note">
-    <strong>How this works —</strong> everything you type is saved only on this device. Prices and wallet balances are fetched directly from public APIs when you tap refresh — this is the same public information any block explorer shows. Nothing is sent to us, no wallet is connected, no signature is ever requested, no account required.
+    <strong>How this works —</strong> your holdings, wallets and progress are saved only in this browser. There is no account, and the maker of this app never sees them. To look up balances and prices, your browser sends the wallet addresses and coins you track to public services such as blockchain explorers, CoinGecko, DefiLlama and DEX Screener, which can also see your IP address. This app never connects to a wallet and never asks for a seed phrase, private key or signature. Values are estimates, not financial advice.
   </div>
 
   </div>
@@ -1007,7 +1021,7 @@
     <div id="newsList"></div>
     <div class="empty" id="newsEmpty" style="display:none;">No articles loaded yet. Tap refresh.</div>
     <div class="footer-note" style="margin-top:20px;">
-      <strong>Where this comes from —</strong> headlines are pulled live from a public Google News search feed for "quantum computing", read directly by your browser through a public feed-reading proxy (no scraping account, no server of ours involved). Titles/snippets link back to the original publisher — read the full story there.
+      <strong>Where this comes from —</strong> headlines come live from Bing News and The Quantum Insider, through a public feed reader. If both are down, Google News is used instead. Tapping a story opens the publisher's own page.
     </div>
   </div>
 
@@ -1045,6 +1059,7 @@
     <div class="section-label"><span>Your combined QANX rank</span></div>
     <div class="panel-box" id="qanxTotalBox" style="margin-top:12px;"><div class="box-text">Loading…</div></div>
     <button class="refresh-btn" id="qanxTotalBtn">↻ refresh rank</button>
+    <div class="panel-box" id="qanxHistoryBox" style="display:none;"></div>
 
     <details class="collection" id="qanxTopDetails"><summary>Top 20 holders on Ethereum</summary>
     <div class="news-header" style="margin-top:32px;">
@@ -1058,7 +1073,7 @@
 
     <details class="collection"><summary>How the rank works</summary>
     <div class="box-text">
-      Your QANX is added up across every 0x wallet you track, on both Ethereum and BNB Chain. Ethereum holders ahead of you are counted from a real list of the top 1,000 and estimated below that. BNB Chain has no free holder list, so the app assumes its holders are spread the same way as Ethereum's, scaled to its holder count. The burn address and the token's own contract are left out. Someone holding on both chains counts twice, so treat the result as approximate.
+      Your QANX is added up across every 0x wallet you track, on both Ethereum and BNB Chain. Ethereum holders ahead of you are counted from a real list of the top 1,000 and estimated below that. BNB Chain has no free holder list, so the app assumes its holders are spread the same way as Ethereum's, scaled to its holder count. The burn address and the token's own contract are left out. Someone holding on both chains counts twice, so treat the result as approximate. The chart saves one point for each day you open the app, only in this browser. Adding or removing a wallet also moves the line.
     </div>
     </details>
   </div>
@@ -1419,7 +1434,8 @@ function updateAndRenderAchievements(total) {
 
   if (newlyUnlocked.length > 0) {
     saveAchievementState();
-    showAchievementToast(newlyUnlocked[0]);
+    const toShow = newlyUnlocked.find(a => !hideFiat || !a.desc.startsWith('Portfolio value'));
+    if (toShow) showAchievementToast(toShow);
   }
 
   achvCount.textContent = `${unlockedAchievements.size}/${ACHIEVEMENTS.length}`;
@@ -1429,7 +1445,7 @@ function updateAndRenderAchievements(total) {
     const isUnlocked = unlockedAchievements.has(a.id);
     const isNew = newlyUnlocked.some(n => n.id === a.id);
     const card = document.createElement('div');
-    card.className = 'achv-card ' + (isUnlocked ? 'unlocked' : 'locked') + (isNew ? ' new' : '');
+    card.className = 'achv-card ' + (isUnlocked ? 'unlocked' : 'locked') + (isNew ? ' new' : '') + (a.desc.startsWith('Portfolio value') ? ' money' : '');
     card.innerHTML = `
       <div class="achv-emoji">${a.emoji}</div>
       <div class="achv-title">${a.title}</div>
@@ -1446,6 +1462,25 @@ function showAchievementToast(a) {
   achvToast.classList.add('show');
   achvToastTimer = setTimeout(() => achvToast.classList.remove('show'), 3200);
 }
+
+// Hides money amounts, for screenshots or when someone is looking. Read straight
+// from storage so nothing shows for a moment while the page loads.
+const HIDE_KEY = 'ledger:hideFiat';
+let hideFiat = false;
+try { hideFiat = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) { /* storage blocked */ }
+function applyHideFiat() {
+  document.body.classList.toggle('hide-fiat', hideFiat);
+  const btn = document.getElementById('hideFiatBtn');
+  btn.textContent = hideFiat ? 'show values' : 'hide values';
+  btn.setAttribute('aria-pressed', hideFiat);
+}
+applyHideFiat();
+document.getElementById('hideFiatBtn').addEventListener('click', () => {
+  hideFiat = !hideFiat;
+  window.storage.set(HIDE_KEY, hideFiat ? '1' : '0', false).catch(() => {});
+  applyHideFiat();
+  if (chartView) drawPortfolioChart(chartView.points);
+});
 
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1573,7 +1608,7 @@ function render() {
       <div class="entry-left">
         <div class="entry-symbol">${escapeHtml(c.symbol)}${chains.map(n => `<span class="chain-badge">${n}</span>`).join('')}</div>
         ${loaded.length ? `<div class="entry-amount">${tidy(amount)}</div>` : ''}
-        ${single && c.sources[0].chain ? `<div class="wallet-addr">${escapeHtml(c.sources[0].name)}</div>` : ''}
+        ${single && c.sources[0].chain ? `<div class="wallet-addr"><span class="addr">${escapeHtml(c.sources[0].name)}</span></div>` : ''}
       </div>
       <div class="entry-right">
         <div>
@@ -1585,7 +1620,7 @@ function render() {
       ${single ? '' : `<details class="sources"${openCards.has(c.key) ? ' open' : ''}>
         <summary>Combined from ${c.sources.length} places${missing ? ` · ${missing} not loaded` : ''}</summary>
         ${c.sources.map(src => `<div class="source-row">
-          <span class="source-name">${escapeHtml(src.name)}${src.chain && chains.length > 1 ? ' · ' + src.chain : ''}</span>
+          <span class="source-name">${src.chain ? `<span class="addr">${escapeHtml(src.name)}</span>` : escapeHtml(src.name)}${src.chain && chains.length > 1 ? ' · ' + src.chain : ''}</span>
           <span class="source-amount">${src.balance !== null ? tidy(src.balance) : escapeHtml(src.error || 'not fetched yet')}</span>
           <span class="source-actions">${buttons(src)}</span>
         </div>`).join('')}
@@ -1624,7 +1659,7 @@ function render() {
       const symbol = btn.dataset.symbol;
       const group = groupHoldings().find(g => g.symbol === symbol);
       const currentAmount = group ? group.amount : 0;
-      const input = prompt(`How much ${symbol} did you sell? (currently holding ${fmtAmount(currentAmount)})`);
+      const input = prompt(`How much ${symbol} did you sell?${hideFiat ? '' : ` (currently holding ${fmtAmount(currentAmount)})`}`);
       if (input === null) return;
       const sold = parseFloat(input.replace(',', '.'));
       if (!sold || sold <= 0) {
@@ -1853,6 +1888,7 @@ let chartView = null; // what's on screen, for reading values by touch or mouse
 const CHART_W = 600, CHART_H = 200, CHART_TOP = 34, CHART_BOTTOM = 28;
 
 function chartMoney(v) {
+  if (hideFiat) return '••••';
   return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function chartDate(t, detailed) {
@@ -2329,9 +2365,11 @@ viewTabs.addEventListener('click', (e) => {
 });
 
 function stripHtml(str) {
-  const div = document.createElement('div');
-  div.innerHTML = str || '';
-  return (div.textContent || div.innerText || '').trim();
+  // DOMParser documents are inert: nothing inside them loads or runs.
+  return (new DOMParser().parseFromString(str || '', 'text/html').body.textContent || '').trim();
+}
+function safeUrl(url) {
+  return /^https:\/\//i.test(url || '') ? url : '#';
 }
 
 function parseRssXml(xmlText) {
@@ -2346,42 +2384,68 @@ function parseRssXml(xmlText) {
   }));
 }
 
-// Public, no-signup ways to read an RSS feed from the browser (CORS proxies /
-// converters). Tried in order — first one that works wins.
-async function fetchNewsFeed(searchTerm) {
-  const feedUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(searchTerm)}&hl=en-US&gl=US&ceid=US:en`;
-  const sources = [
-    { kind: 'rss2json', url: `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}` },
-    { kind: 'raw-xml',  url: `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}` },
-    { kind: 'raw-xml',  url: `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(feedUrl)}` },
-  ];
+// Links must open the publisher's own page. Bing wraps the real address in a
+// "url" parameter; Google News hides it behind a redirect that can fail, so
+// Google is only the last resort.
+function publisherUrl(link) {
+  try {
+    const u = new URL(link);
+    if (/(^|\.)bing\.com$/.test(u.hostname) && u.searchParams.get('url')) return u.searchParams.get('url').replace(/^http:/, 'https:');
+  } catch (e) {
+    // not a full address: safeUrl rejects it later
+  }
+  return (link || '').replace(/^http:/, 'https:');
+}
+function siteName(link) {
+  try { return new URL(link).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+}
+function newsTime(date) {
+  // "2026-12-24 12:00:52" is UTC, and Safari can't read it without the T and Z.
+  const t = Date.parse(/^\d{4}-\d\d-\d\d \d/.test(date || '') ? date.replace(' ', 'T') + 'Z' : date);
+  return Number.isNaN(t) ? 0 : t;
+}
 
+// Public, no-signup ways to read an RSS feed from the browser. Tried in order.
+async function readFeed(feedUrl) {
+  const sources = [
+    { json: true, url: `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}` },
+    { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}` },
+    { url: `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(feedUrl)}` }
+  ];
   for (const src of sources) {
     try {
       const res = await fetch(src.url);
       if (!res.ok) continue;
-
-      if (src.kind === 'rss2json') {
+      if (src.json) {
         const data = await res.json();
-        if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
-          return data.items.map(it => ({
-            title: it.title,
-            link: it.link,
-            pubDate: it.pubDate,
-            description: stripHtml(it.description),
-            source: (it.author || '').trim()
-          }));
+        if (data.status === 'ok' && data.items?.length > 0) {
+          return data.items.map(it => ({ title: stripHtml(it.title), link: it.link, pubDate: it.pubDate, description: stripHtml(it.description), source: '' }));
         }
       } else {
-        const text = await res.text();
-        const parsed = parseRssXml(text);
+        const parsed = parseRssXml(await res.text());
         if (parsed.length > 0) return parsed;
       }
     } catch (e) {
       // try the next source
     }
   }
-  return null;
+  return [];
+}
+
+async function fetchNewsFeed(searchTerm, extraFeeds = []) {
+  const bing = `https://www.bing.com/news/search?q=${encodeURIComponent(searchTerm)}&format=rss&setlang=en-US&cc=US`;
+  const seen = new Set();
+  const articles = (await Promise.all([bing, ...extraFeeds].map(readFeed))).flat()
+    .map(a => { const link = publisherUrl(a.link); return { ...a, link, source: siteName(link) }; })
+    .filter(a => {
+      const key = a.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60);
+      return a.title && safeUrl(a.link) !== '#' && !seen.has(key) && seen.add(key);
+    })
+    .sort((a, b) => newsTime(b.pubDate) - newsTime(a.pubDate));
+  if (articles.length > 0) return articles;
+  // Google's summary only repeats the headline, so leave it out.
+  return (await readFeed(`https://news.google.com/rss/search?q=${encodeURIComponent(searchTerm)}&hl=en-US&gl=US&ceid=US:en`))
+    .map(a => ({ ...a, description: '' }));
 }
 
 function renderNewsInto(articles, listEl, emptyEl, updatedEl, errorText) {
@@ -2405,17 +2469,17 @@ function renderNewsInto(articles, listEl, emptyEl, updatedEl, errorText) {
       source = title.slice(dashIdx + 3);
       title = title.slice(0, dashIdx);
     }
-    const dateStr = a.pubDate ? new Date(a.pubDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    const dateStr = newsTime(a.pubDate) ? new Date(newsTime(a.pubDate)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
 
     const card = document.createElement('a');
     card.className = 'news-card';
-    card.href = a.link;
+    card.href = safeUrl(a.link);
     card.target = '_blank';
     card.rel = 'noopener noreferrer';
     card.innerHTML = `
-      <div class="news-title">${title}</div>
-      <div class="news-meta">${[source, dateStr].filter(Boolean).join(' · ')}</div>
-      ${a.description ? `<div class="news-snippet">${a.description.slice(0, 180)}${a.description.length > 180 ? '…' : ''}</div>` : ''}
+      <div class="news-title">${escapeHtml(title)}</div>
+      <div class="news-meta">${escapeHtml([source, dateStr].filter(Boolean).join(' · '))}</div>
+      ${a.description ? `<div class="news-snippet">${escapeHtml(a.description.slice(0, 180))}${a.description.length > 180 ? '…' : ''}</div>` : ''}
     `;
     listEl.appendChild(card);
   });
@@ -2426,7 +2490,7 @@ async function fetchQuantumNews() {
   newsRefreshBtn.textContent = '↻ fetching…';
   newsUpdatedAt.textContent = 'Fetching latest headlines…';
 
-  const articles = await fetchNewsFeed('"quantum computing"');
+  const articles = await fetchNewsFeed('"quantum computing"', ['https://thequantuminsider.com/feed/']);
 
   newsRefreshBtn.disabled = false;
   newsRefreshBtn.textContent = '↻ refresh news';
@@ -2535,13 +2599,13 @@ function renderTokenList(pairs, listEl, direction, emptyText) {
 
     const row = document.createElement('a');
     row.className = 'token-row';
-    row.href = p.url || '#';
+    row.href = safeUrl(p.url);
     row.target = '_blank';
     row.rel = 'noopener noreferrer';
     row.innerHTML = `
       <div class="token-left">
-        <div class="token-symbol">${p.baseToken?.symbol || '?'}</div>
-        <div class="token-pair">${p.baseToken?.name || ''} · ${p.dexId || ''}</div>
+        <div class="token-symbol">${escapeHtml(p.baseToken?.symbol || '?')}</div>
+        <div class="token-pair">${escapeHtml(p.baseToken?.name || '')} · ${escapeHtml(p.dexId || '')}</div>
       </div>
       <div class="token-right">
         <div class="token-change ${direction}">${pct > 0 ? '+' : ''}${pct.toFixed(2)}%</div>
@@ -2655,7 +2719,7 @@ function renderRhTokens() {
     row.className = 'entry';
     row.innerHTML = `
       <div class="entry-left">
-        <div class="entry-symbol">${t.symbol}</div>
+        <div class="entry-symbol">${escapeHtml(t.symbol)}</div>
         <div class="entry-amount">${fmtAmount(t.amount)}</div>
       </div>
       <div class="entry-right">
@@ -2771,9 +2835,74 @@ function roundRank(n) {
   return Math.max(1, Math.round(n / step) * step);
 }
 
+const QANX_MANUAL_KEY = 'ledger:qanxManual';
+const QANX_HISTORY_KEY = 'ledger:qanxHistory';
 let includeManualQanx = false;
+let qanxHistory = []; // one entry a day: { day, t, rank, total }
+const qanxReady = (async () => {
+  try { includeManualQanx = (await window.storage.get(QANX_MANUAL_KEY, false))?.value === '1'; } catch (e) { /* off */ }
+  try { qanxHistory = JSON.parse((await window.storage.get(QANX_HISTORY_KEY, false))?.value || '[]'); } catch (e) { /* starts empty */ }
+  if (!Array.isArray(qanxHistory)) qanxHistory = [];
+})();
+
+function saveQanxDay(rank, total) {
+  qanxHistory = qanxHistory.filter(h => h.day !== dayKey());
+  qanxHistory.push({ day: dayKey(), t: Date.now(), rank, total });
+  qanxHistory = qanxHistory.slice(-2000);
+  window.storage.set(QANX_HISTORY_KEY, JSON.stringify(qanxHistory), false).catch(() => {});
+}
+
+function drawQanxHistory() {
+  const box = document.getElementById('qanxHistoryBox');
+  const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  box.style.display = qanxHistory.length ? 'block' : 'none';
+  if (!qanxHistory.length) return;
+  const first = qanxHistory[0], now = qanxHistory[qanxHistory.length - 1];
+  if (qanxHistory.length === 1) {
+    box.innerHTML = `<div class="box-title">Your rank over time</div><div class="box-text">Tracking started ${day(first.t)} at ~#${first.rank.toLocaleString()}. The line appears once there's a second day.</div>`;
+    return;
+  }
+  const ranks = qanxHistory.map(h => h.rank);
+  const best = Math.min(...ranks), worst = Math.max(...ranks);
+  // Best rank at the top. The scale never zooms in past 4% of the rank.
+  const span = Math.max(worst - best, worst * 0.04, 4), high = (best + worst) / 2 - span / 2;
+  const x = t => 12 + (t - first.t) / ((now.t - first.t) || 1) * (CHART_W - 24);
+  const y = v => CHART_TOP + (CHART_H - CHART_TOP - CHART_BOTTOM) * (v - high) / span;
+  const line = qanxHistory.map((h, i) => (i ? 'L' : 'M') + x(h.t).toFixed(1) + ',' + y(h.rank).toFixed(1)).join(' ');
+  const moved = first.rank - now.rank;
+  const color = moved < 0 ? 'var(--rust)' : 'var(--sage)';
+  box.innerHTML = `
+    <div class="box-title">Your rank over time</div>
+    <div class="box-text">${moved === 0 ? 'Same rank as' : `<span class="${moved > 0 ? 'up-text' : 'down-text'}">${moved > 0 ? 'Up' : 'Down'} ${Math.abs(moved).toLocaleString()} ${Math.abs(moved) === 1 ? 'place' : 'places'}</span> since`} ${day(first.t)}</div>
+    <div class="portfolio-chart rank-chart" id="rankChart">
+      <svg viewBox="0 0 ${CHART_W} ${CHART_H}" preserveAspectRatio="none" style="color:${color}" role="img" aria-label="Rank from ${first.rank} to ${now.rank}, best ${best}, lowest ${worst}">
+        <path d="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="chart-top"></div>
+      <div class="chart-dates"><span>${day(first.t)}</span><span>${day(now.t)}</span></div>
+      <div class="chart-cursor" style="color:${color}"><i></i></div>
+    </div>`;
+  const chart = document.getElementById('rankChart');
+  const top = chart.querySelector('.chart-top');
+  const rest = () => { chart.classList.remove('reading'); top.innerHTML = `<span>Best #${best.toLocaleString()}</span><span>Lowest #${worst.toLocaleString()}</span>`; };
+  const read = e => {
+    const r = chart.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * CHART_W;
+    const h = qanxHistory.reduce((a, b) => Math.abs(x(b.t) - px) < Math.abs(x(a.t) - px) ? b : a);
+    const cursor = chart.querySelector('.chart-cursor');
+    cursor.style.left = x(h.t) / CHART_W * 100 + '%';
+    cursor.firstElementChild.style.top = y(h.rank) / CHART_H * 100 + '%';
+    top.innerHTML = `<b>~#${h.rank.toLocaleString()}</b><span>${hideFiat ? '' : Math.round(h.total).toLocaleString('en-US') + ' QANX · '}${day(h.t)}</span>`;
+    chart.classList.add('reading');
+  };
+  chart.addEventListener('pointerdown', read);
+  chart.addEventListener('pointermove', read);
+  ['pointerleave', 'pointerup', 'pointercancel'].forEach(n => chart.addEventListener(n, rest));
+  rest();
+}
 let qanxRankRun = 0;
 async function updateCombinedQanxRank() {
+  await qanxReady;
+  drawQanxHistory();
   const run = ++qanxRankRun;
   const box = document.getElementById('qanxTotalBox');
   const btn = document.getElementById('qanxTotalBtn');
@@ -2796,17 +2925,18 @@ async function updateCombinedQanxRank() {
   if (run !== qanxRankRun) return;
   btn.disabled = false;
 
-  const parts = reads.map(([a, chain], i) => ({ name: a.slice(0, 6) + '…' + a.slice(-4), chain, amount: balances[i] === null ? null : Number(balances[i]) / 10 ** QANX_DECIMALS }));
+  const parts = reads.map(([a, chain], i) => ({ name: `<span class="addr">${a.slice(0, 6)}…${a.slice(-4)}</span>`, chain, amount: balances[i] === null ? null : Number(balances[i]) / 10 ** QANX_DECIMALS }));
   const failed = parts.filter(p => p.amount === null);
   const useManual = manual > 0 && (includeManualQanx || addresses.length === 0);
   const total = parts.reduce((sum, p) => sum + (p.amount || 0), 0) + (useManual ? manual : 0);
-  const qty = n => n.toLocaleString('en-US', { maximumFractionDigits: n < 100 ? 2 : 0 });
+  const qty = n => `<span class="held">${amountText(n)}</span>`;
+  const amountText = n => n.toLocaleString('en-US', { maximumFractionDigits: n < 100 ? 2 : 0 });
 
   const rows = parts.filter(p => p.amount > 0).sort((a, b) => b.amount - a.amount).map(p => `<div class="source-row"><span class="source-name">${p.name} · ${p.chain}</span><span>${qty(p.amount)}</span></div>`).join('')
     + (useManual ? `<div class="source-row"><span class="source-name">Manual entry</span><span>${qty(manual)}</span></div>` : '');
   const extras = (failed.length ? `<div class="box-text down-text">Couldn't read ${failed.map(p => p.name + ' on ' + p.chain).join(', ')}. Your real total may be higher, so tap refresh.</div>` : '')
     + (manual > 0 && addresses.length > 0 ? `<label class="manual-qanx"><input type="checkbox" id="manualQanx"${includeManualQanx ? ' checked' : ''}> Add my manual entry (${qty(manual)} QANX)</label>` : '');
-  const wireManual = () => document.getElementById('manualQanx')?.addEventListener('change', e => { includeManualQanx = e.target.checked; updateCombinedQanxRank(); });
+  const wireManual = () => document.getElementById('manualQanx')?.addEventListener('change', e => { includeManualQanx = e.target.checked; window.storage.set(QANX_MANUAL_KEY, includeManualQanx ? '1' : '0', false).catch(() => {}); updateCombinedQanxRank(); });
 
   const eth = ethHoldersAbove(total, addresses);
   if (!(total > 0) || !eth) {
@@ -2827,7 +2957,11 @@ async function updateCombinedQanxRank() {
     ${extras}
     <details class="collection"><summary>Where your QANX is</summary>${rows}</details>`;
   wireManual();
-  if (failed.length === 0) recordQanxRank(rank);
+  if (failed.length === 0) {
+    recordQanxRank(rank);
+    saveQanxDay(rank, total);
+    drawQanxHistory();
+  }
 }
 document.getElementById('qanxTotalBtn').addEventListener('click', updateCombinedQanxRank);
 
@@ -3460,6 +3594,11 @@ async function initFun() {
     else if (frame % 2) drawRain();
   };
   if (!calmMotion) requestAnimationFrame(animate);
+  const dailyRank = async () => {
+    await qanxReady;
+    if (!qanxHistory.some(h => h.day === dayKey())) updateCombinedQanxRank();
+  };
+  setTimeout(dailyRank, 5000);
   // A phone app left open overnight still gets its new day.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
@@ -3468,6 +3607,7 @@ async function initFun() {
     checkIn();
     renderFun();
     if (away) fetchPrices();
+    dailyRank();
   });
 }
 
