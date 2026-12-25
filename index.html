@@ -693,15 +693,15 @@
   .total-eur { font: 14px 'JetBrains Mono', monospace; color: var(--ink-soft); margin-top: 6px; min-height: 18px; }
   .total-top { display: flex; justify-content: space-between; align-items: center; }
   .hide-btn { background: none; border: 1px solid var(--rule); border-radius: 9px; color: var(--ink-soft); font: 11px 'JetBrains Mono', monospace; padding: 8px 10px; cursor: pointer; }
-  .hide-fiat .total-value, .hide-fiat .total-eur, .hide-fiat .entry-value, .hide-fiat #recapBox .recap-big { font-size: 0; }
-  .hide-fiat .total-value .cents { display: none; }
+  .hide-fiat .total-value, .hide-fiat .total-eur, .hide-fiat .entry-value, .hide-fiat #recapBox .recap-big { font-size: 0 !important; }
+  .hide-fiat .total-value .cents { display: none !important; }
   .hide-fiat .total-value::after { content: '••••••'; font-size: 34px; }
   .hide-fiat .total-eur:not(:empty)::after { content: '≈ €••••'; font-size: 14px; }
   .hide-fiat .entry-value::after { content: '••••'; font-size: 18px; }
   .hide-fiat #recapBox .recap-big::after { content: '••••'; font-size: 22px; }
   .hide-fiat .achv-card.money { display: none; }
-  .hide-fiat .entry-amount, .hide-fiat .source-amount, .hide-fiat .held { font-size: 0; }
-  .hide-fiat .addr { font-size: 0; }
+  .hide-fiat .entry-amount, .hide-fiat .source-amount, .hide-fiat .held { font-size: 0 !important; }
+  .hide-fiat .addr { font-size: 0 !important; }
   .hide-fiat .addr::after { content: 'wallet hidden'; font-size: 12px; }
   .hide-fiat .entry-amount::after, .hide-fiat .source-amount::after, .hide-fiat .held::after { content: '••••'; font-size: 13px; }
   .rank-chart { margin-top: 12px; background: var(--paper); }
@@ -2855,31 +2855,33 @@ function saveQanxDay(rank, total) {
 function drawQanxHistory() {
   const box = document.getElementById('qanxHistoryBox');
   const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  box.style.display = qanxHistory.length ? 'block' : 'none';
-  if (!qanxHistory.length) return;
-  const first = qanxHistory[0], now = qanxHistory[qanxHistory.length - 1];
-  if (qanxHistory.length === 1) {
-    box.innerHTML = `<div class="box-title">Your rank over time</div><div class="box-text">Tracking started ${day(first.t)} at ~#${first.rank.toLocaleString()}. The line appears once there's a second day.</div>`;
+  box.style.display = 'block';
+  if (!qanxHistory.length) {
+    box.innerHTML = '<div class="box-title">Your rank over time</div><div class="box-text">No rank saved yet. The first point is added as soon as all your wallets load. If that takes long, tap refresh rank.</div>';
     return;
   }
+  const first = qanxHistory[0], now = qanxHistory[qanxHistory.length - 1];
+  const single = qanxHistory.length === 1;
+  const series = single ? [first, { ...first, t: first.t + 1 }] : qanxHistory; // day one: a flat line
+  const last = series[series.length - 1];
   const ranks = qanxHistory.map(h => h.rank);
   const best = Math.min(...ranks), worst = Math.max(...ranks);
   // Best rank at the top. The scale never zooms in past 4% of the rank.
   const span = Math.max(worst - best, worst * 0.04, 4), high = (best + worst) / 2 - span / 2;
-  const x = t => 12 + (t - first.t) / ((now.t - first.t) || 1) * (CHART_W - 24);
+  const x = t => 12 + (t - first.t) / ((last.t - first.t) || 1) * (CHART_W - 24);
   const y = v => CHART_TOP + (CHART_H - CHART_TOP - CHART_BOTTOM) * (v - high) / span;
-  const line = qanxHistory.map((h, i) => (i ? 'L' : 'M') + x(h.t).toFixed(1) + ',' + y(h.rank).toFixed(1)).join(' ');
+  const line = series.map((h, i) => (i ? 'L' : 'M') + x(h.t).toFixed(1) + ',' + y(h.rank).toFixed(1)).join(' ');
   const moved = first.rank - now.rank;
   const color = moved < 0 ? 'var(--rust)' : 'var(--sage)';
   box.innerHTML = `
     <div class="box-title">Your rank over time</div>
-    <div class="box-text">${moved === 0 ? 'Same rank as' : `<span class="${moved > 0 ? 'up-text' : 'down-text'}">${moved > 0 ? 'Up' : 'Down'} ${Math.abs(moved).toLocaleString()} ${Math.abs(moved) === 1 ? 'place' : 'places'}</span> since`} ${day(first.t)}</div>
+    <div class="box-text">${single ? 'First point saved. A new one is added each day you open the app. Tracking since' : moved === 0 ? 'Same rank as' : `<span class="${moved > 0 ? 'up-text' : 'down-text'}">${moved > 0 ? 'Up' : 'Down'} ${Math.abs(moved).toLocaleString()} ${Math.abs(moved) === 1 ? 'place' : 'places'}</span> since`} ${day(first.t)}</div>
     <div class="portfolio-chart rank-chart" id="rankChart">
       <svg viewBox="0 0 ${CHART_W} ${CHART_H}" preserveAspectRatio="none" style="color:${color}" role="img" aria-label="Rank from ${first.rank} to ${now.rank}, best ${best}, lowest ${worst}">
         <path d="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
       <div class="chart-top"></div>
-      <div class="chart-dates"><span>${day(first.t)}</span><span>${day(now.t)}</span></div>
+      <div class="chart-dates"><span>${day(first.t)}</span><span>${now.day === dayKey() ? 'Today' : day(now.t)}</span></div>
       <div class="chart-cursor" style="color:${color}"><i></i></div>
     </div>`;
   const chart = document.getElementById('rankChart');
@@ -2887,7 +2889,7 @@ function drawQanxHistory() {
   const rest = () => { chart.classList.remove('reading'); top.innerHTML = `<span>Best #${best.toLocaleString()}</span><span>Lowest #${worst.toLocaleString()}</span>`; };
   const read = e => {
     const r = chart.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * CHART_W;
-    const h = qanxHistory.reduce((a, b) => Math.abs(x(b.t) - px) < Math.abs(x(a.t) - px) ? b : a);
+    const h = series.reduce((a, b) => Math.abs(x(b.t) - px) < Math.abs(x(a.t) - px) ? b : a);
     const cursor = chart.querySelector('.chart-cursor');
     cursor.style.left = x(h.t) / CHART_W * 100 + '%';
     cursor.firstElementChild.style.top = y(h.rank) / CHART_H * 100 + '%';
@@ -2922,6 +2924,14 @@ async function updateCombinedQanxRank() {
     fetchEthHolderCount(),
     ethHoldersCache.length ? null : fetchEthTopHolders(1000)
   ]);
+  // Many wallets at once can hit a service's limit: ask again, one at a time.
+  for (let round = 0; round < 2; round++) {
+    for (let i = 0; i < reads.length; i++) {
+      if (balances[i] !== null || run !== qanxRankRun) continue;
+      await new Promise(done => setTimeout(done, 400));
+      balances[i] = await fetchErc20Balance(reads[i][2], reads[i][0]);
+    }
+  }
   if (run !== qanxRankRun) return;
   btn.disabled = false;
 
